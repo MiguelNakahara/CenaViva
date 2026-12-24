@@ -3,6 +3,8 @@
 Plataforma web para conectar artistas, estabelecimentos culturais e eventos de Agudos e região — com portfólios públicos, galeria de imagens, currículos e localização no mapa.
 
 > **Status:** primeira versão concluída — portfólios, estabelecimentos, eventos, avaliações, mapa e área administrativa.
+>
+> **Demo ao vivo:** [cena-viva-cultura.vercel.app](https://cena-viva-cultura.vercel.app) — a primeira visita pode demorar ~1 minuto enquanto a API gratuita acorda.
 
 ![Página inicial do CenaViva](docs/screenshots/home.jpg)
 
