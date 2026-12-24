@@ -1,0 +1,687 @@
+/* ==========================================================================
+   Establishments — visão do proprietário
+   Depende das variáveis de :root definidas em index.css.
+   Todas as classes usam o prefixo .est- para não colidir com o resto do app.
+   ========================================================================== */
+
+.est-page {
+  /* Tokens locais (neutros e de status). Se forem reutilizados em outras
+     páginas, vale promovê-los para o :root do index.css. */
+  --est-line: #e5e5e5;
+  --est-line-strong: #d4d4d4;
+  --est-radius-card: 14px;
+  --est-radius-media: 10px;
+
+  /* Status: tom padrão (neutro). Sobrescrito por [data-tone] abaixo. */
+  --tone-fg: #475569;
+  --tone-bg: #f1f5f9;
+  --tone-line: #94a3b8;
+
+  font-family: var(--font-main);
+  color: var(--color-dark);
+}
+
+.est-page [data-tone="approved"] {
+  --tone-fg: #166534;
+  --tone-bg: #dcfce7;
+  --tone-line: #22c55e;
+}
+
+.est-page [data-tone="pending"] {
+  --tone-fg: #92400e;
+  --tone-bg: #fef3c7;
+  --tone-line: #f59e0b;
+}
+
+.est-page [data-tone="rejected"] {
+  --tone-fg: #b91c1c;
+  --tone-bg: #fee2e2;
+  --tone-line: #ef4444;
+}
+
+.est-page button {
+  font-family: inherit;
+}
+
+/* Foco visível padronizado (mesmo padrão do .btn-app em index.css) */
+.est-page :where(a, button, input):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.est-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.est-container {
+  width: min(1120px, 100% - 48px);
+  margin-inline: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Cabeçalho da página
+   -------------------------------------------------------------------------- */
+
+.est-hero {
+  background: var(--color-dark);
+  color: var(--color-white);
+  border-bottom: 4px solid var(--color-primary);
+  padding: 56px 0 48px;
+}
+
+.est-hero h1 {
+  font-size: clamp(28px, 4.5vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.est-hero p {
+  max-width: 56ch;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.est-content {
+  background: var(--color-gray-light);
+  padding: 32px 0 72px;
+}
+
+/* --------------------------------------------------------------------------
+   Busca e filtros
+   -------------------------------------------------------------------------- */
+
+.est-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.est-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.est-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-dark);
+  background: var(--color-white);
+  border: 1px solid var(--est-line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.est-filter:hover {
+  border-color: var(--color-dark);
+}
+
+.est-filter[aria-pressed="true"] {
+  color: var(--color-white);
+  background: var(--color-dark);
+  border-color: var(--color-dark);
+}
+
+.est-filter__count {
+  font-weight: 700;
+  color: var(--color-gray);
+}
+
+.est-filter[aria-pressed="true"] .est-filter__count {
+  color: var(--color-primary);
+}
+
+.est-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 340px);
+  height: 40px;
+  padding: 0 14px;
+  color: var(--color-gray);
+  background: var(--color-white);
+  border: 1px solid var(--est-line-strong);
+  border-radius: 10px;
+}
+
+.est-search:focus-within {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.est-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font: inherit;
+  font-size: 14px;
+  color: var(--color-dark);
+  background: transparent;
+  border: 0;
+}
+
+.est-search input:focus-visible {
+  outline: none;
+}
+
+.est-search input::placeholder {
+  color: #737373;
+}
+
+.est-results {
+  margin: 12px 0 16px;
+  font-size: 13px;
+  color: var(--color-gray);
+}
+
+/* --------------------------------------------------------------------------
+   Lista e cartão de estabelecimento
+   -------------------------------------------------------------------------- */
+
+.est-list {
+  display: grid;
+  gap: 20px;
+  list-style: none;
+}
+
+.est-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--color-white);
+  border: 1px solid var(--est-line);
+  border-left: 4px solid var(--tone-line);
+  border-radius: var(--est-radius-card);
+}
+
+.est-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 24px 28px;
+}
+
+.est-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.est-card__name {
+  min-width: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.est-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--tone-fg);
+  background: var(--tone-bg);
+  border-radius: 999px;
+}
+
+.est-icon {
+  flex: none;
+}
+
+/* Categorias: preenchidas com um toque de laranja (identidade) */
+.est-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.est-tag {
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-dark);
+  background: rgba(255, 107, 53, 0.12);
+  border-radius: 999px;
+}
+
+/* Endereço e capacidade */
+.est-facts {
+  display: grid;
+  gap: 10px;
+}
+
+.est-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.est-fact dt {
+  display: flex;
+  flex: none;
+  padding-top: 2px;
+  color: var(--color-primary-hover);
+}
+
+.est-fact dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.est-muted {
+  color: var(--color-gray);
+}
+
+/* Infraestrutura: contornadas, para diferenciar das categorias */
+.est-block-title {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-gray);
+}
+
+.est-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.est-chip {
+  display: inline-flex;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #262626;
+  background: transparent;
+  border: 1px solid var(--est-line-strong);
+  border-radius: 999px;
+}
+
+.est-chip--button {
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.est-chip--button:hover {
+  border-color: var(--color-dark);
+}
+
+/* Redes sociais */
+.est-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.est-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-dark);
+  text-decoration: none;
+  background: var(--color-white);
+  border: 1px solid var(--est-line-strong);
+  border-radius: 8px;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.est-social a:hover {
+  color: var(--color-primary-hover);
+  border-color: var(--color-primary);
+}
+
+/* Rodapé do cartão */
+.est-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 13px;
+  border-top: 1px solid var(--est-line);
+}
+
+.est-note {
+  font-weight: 600;
+  color: var(--tone-fg);
+}
+
+.est-card__meta {
+  display: grid;
+  gap: 4px;
+}
+
+.est-updated {
+  color: var(--color-gray);
+}
+
+.est-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-dark);
+}
+
+.est-card__cta .est-icon {
+  transition: transform 0.2s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Card clicável (padrão "stretched link")
+   O <a> fica só no título; o ::after cobre o card inteiro. Elementos
+   interativos internos ficam acima com z-index para continuarem funcionando.
+   -------------------------------------------------------------------------- */
+
+.est-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.est-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.est-card--linked {
+  cursor: pointer;
+}
+
+.est-card--linked:hover {
+  --est-line: #a3a3a3;
+}
+
+.est-card--linked:hover .est-card__link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.est-card--linked:hover .est-card__cta {
+  color: var(--color-primary-hover);
+}
+
+.est-card--linked:hover .est-card__cta .est-icon {
+  transform: translateX(3px);
+}
+
+.est-gallery__nav,
+.est-chip--button,
+.est-social a {
+  z-index: 1;
+}
+
+.est-chip--button,
+.est-social a {
+  position: relative;
+}
+
+/* Foco: contorno no card inteiro (com fallback para navegadores sem :has) */
+@supports selector(:has(*)) {
+  .est-card__link:focus-visible {
+    outline: none;
+  }
+
+  .est-card:has(.est-card__link:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+}
+
+/* Estabelecimento desativado: foto esmaecida */
+.est-card[data-tone="inactive"] .est-gallery img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+/* --------------------------------------------------------------------------
+   Galeria de fotos
+   -------------------------------------------------------------------------- */
+
+.est-gallery {
+  position: relative;
+  min-height: 280px;
+  background: var(--color-dark);
+}
+
+.est-gallery img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.est-gallery--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.est-gallery__nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--color-white);
+  background: rgba(18, 18, 18, 0.7);
+  border: 0;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.est-gallery__nav:hover {
+  background: rgba(18, 18, 18, 0.92);
+}
+
+.est-gallery__nav--prev {
+  left: 12px;
+}
+
+.est-gallery__nav--next {
+  right: 12px;
+}
+
+.est-gallery__count {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-white);
+  background: rgba(18, 18, 18, 0.75);
+  border-radius: 999px;
+}
+
+/* --------------------------------------------------------------------------
+   Estados: vazio, erro, sem resultado
+   -------------------------------------------------------------------------- */
+
+.est-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 24px;
+  text-align: center;
+  background: var(--color-white);
+  border: 1px dashed #cfcfcf;
+  border-radius: var(--est-radius-card);
+}
+
+.est-state__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: var(--color-primary-hover);
+  background: rgba(255, 107, 53, 0.12);
+  border-radius: 50%;
+}
+
+.est-state[data-kind="error"] .est-state__icon {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.est-state h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.est-state p {
+  max-width: 44ch;
+  line-height: 1.55;
+  color: var(--color-gray);
+}
+
+.est-state .btn,
+.est-state .btn-app {
+  margin-top: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   Skeleton (carregamento): reserva o espaço para não haver salto de layout
+   -------------------------------------------------------------------------- */
+
+.est-skeleton {
+  background: linear-gradient(90deg, #ececec 25%, #f6f6f6 50%, #ececec 75%);
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: est-shimmer 1.4s ease-in-out infinite;
+}
+
+.est-skeleton--media {
+  min-height: 280px;
+  border-radius: 0;
+}
+
+.est-skeleton--title {
+  width: 55%;
+  height: 26px;
+}
+
+.est-skeleton--chips {
+  width: 40%;
+  height: 24px;
+}
+
+.est-skeleton--line {
+  width: 80%;
+  height: 16px;
+}
+
+.est-skeleton--short {
+  width: 50%;
+}
+
+@keyframes est-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsivo e movimento reduzido
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .est-hero {
+    padding: 40px 0 36px;
+  }
+
+  .est-card {
+    grid-template-columns: 1fr;
+  }
+
+  .est-gallery,
+  .est-skeleton--media {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .est-card__body {
+    padding: 20px;
+  }
+
+  .est-card__name {
+    font-size: 20px;
+  }
+
+  .est-search {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .est-skeleton {
+    animation: none;
+  }
+
+  .est-page * {
+    transition: none !important;
+  }
+
+  .est-card--linked:hover .est-card__cta .est-icon {
+    transform: none;
+  }
+}

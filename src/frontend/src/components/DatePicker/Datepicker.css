@@ -1,0 +1,394 @@
+/* ======================================================================
+   DATE PICKER — calendário custom alinhado ao design system
+   Usa as variáveis globais: --color-primary, --color-primary-hover,
+   --color-dark, --color-white, --color-gray-light, --font-main
+   ====================================================================== */
+
+.dp-root {
+  position: relative;
+  width: 100%;
+  font-family: var(--font-main);
+}
+
+/* --- INPUT TRIGGER --- */
+.dp-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: var(--color-white);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
+}
+
+.dp-input:hover {
+  border-color: #94a3b8;
+}
+
+.dp-input--open,
+.dp-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.12);
+}
+
+.dp-input-value {
+  font-size: 14px;
+  color: var(--color-dark);
+  font-weight: 500;
+}
+
+.dp-input-placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.dp-input-icon {
+  font-size: 15px;
+  color: #94a3b8;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.dp-input--open .dp-input-icon,
+.dp-input:hover .dp-input-icon {
+  color: var(--color-primary);
+}
+
+/* --- PAINEL DO CALENDÁRIO ---
+   A posição é calculada em JS via getBoundingClientRect e injetada
+   como style inline (position: fixed). Aqui definimos apenas visual. */
+.dp-panel {
+  background-color: var(--color-white);
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+  padding: 16px;
+  z-index: 99999;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top left;
+  transition: opacity 0.2s ease,
+              transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.2s;
+}
+
+.dp-panel--open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+/* --- NAVEGAÇÃO (mês / ano) --- */
+.dp-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 8px;
+}
+
+.dp-nav-arrow {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: var(--color-white);
+  color: var(--color-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dp-nav-arrow:hover {
+  background-color: var(--color-gray-light);
+  border-color: #cbd5e1;
+  color: var(--color-primary);
+}
+
+.dp-nav-label {
+  flex: 1;
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-dark);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-family: var(--font-main);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dp-nav-label:hover {
+  background-color: var(--color-gray-light);
+  color: var(--color-primary);
+}
+
+.dp-nav-label-caret {
+  font-size: 10px;
+  color: #94a3b8;
+  transition: transform 0.25s ease;
+}
+
+.dp-nav-label-caret--open {
+  transform: rotate(90deg);
+}
+
+/* --- DIAS DA SEMANA --- */
+.dp-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 6px;
+}
+
+.dp-weekday {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 4px 0;
+}
+
+/* --- GRADE DE DIAS --- */
+.dp-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.dp-day-empty {
+  /* célula vazia para alinhar o primeiro dia da semana */
+}
+
+.dp-day {
+  width: 100%;
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-dark);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-main);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.dp-day:hover:not(.dp-day--disabled):not(.dp-day--selected) {
+  background-color: var(--color-gray-light);
+  color: var(--color-primary);
+  transform: scale(1.08);
+}
+
+.dp-day:active:not(.dp-day--disabled) {
+  transform: scale(0.95);
+}
+
+/* Hoje — marcado com ponto laranja embaixo */
+.dp-day--today {
+  color: var(--color-primary);
+  font-weight: 800;
+  position: relative;
+}
+
+.dp-day--today::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+}
+
+/* Selecionado — preenchido com laranja */
+.dp-day--selected {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 800;
+}
+
+.dp-day--selected::after {
+  display: none; /* esconde o ponto de "hoje" quando também está selecionado */
+}
+
+.dp-day--selected:hover {
+  background-color: var(--color-primary-hover);
+}
+
+/* Desabilitado */
+.dp-day--disabled {
+  color: #cbd5e1;
+  cursor: not-allowed;
+  font-weight: 400;
+}
+
+/* --- SELETOR DE ANO — lista scrollável --- */
+.dp-year-list-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dp-year-list-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* Container com altura fixa e scroll — mostra ~5 anos por vez,
+   suficiente para orientar sem esconder demais */
+.dp-year-list {
+  height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 2px;
+  scroll-behavior: smooth;
+  /* Esconde a scrollbar no Chrome/Safari mas mantém funcional */
+  scrollbar-width: thin;
+  scrollbar-color: #e2e8f0 transparent;
+}
+
+.dp-year-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dp-year-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dp-year-list::-webkit-scrollbar-thumb {
+  background-color: #e2e8f0;
+  border-radius: 999px;
+}
+
+/* Separador de década — âncora visual que orienta o usuário */
+.dp-year-decade-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 8px 8px 2px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.dp-year-cell {
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-dark);
+  padding: 10px 12px;
+  cursor: pointer;
+  font-family: var(--font-main);
+  text-align: left;
+  width: 100%;
+  transition: background-color 0.15s ease, color 0.15s ease, padding-left 0.15s ease;
+}
+
+.dp-year-cell:hover {
+  background-color: var(--color-gray-light);
+  color: var(--color-primary);
+  padding-left: 16px;
+}
+
+.dp-year-cell--active {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 800;
+  padding-left: 16px;
+}
+
+.dp-year-cell--active:hover {
+  background-color: var(--color-primary-hover);
+  color: var(--color-white);
+}
+
+/* --- ATALHOS RÁPIDOS (Hoje / Limpar) --- */
+.dp-shortcuts {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.dp-shortcut {
+  flex: 1;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: var(--color-white);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-dark);
+  padding: 7px 10px;
+  cursor: pointer;
+  font-family: var(--font-main);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dp-shortcut:hover:not(:disabled) {
+  background-color: rgba(255, 107, 53, 0.06);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.dp-shortcut:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dp-shortcut--clear {
+  color: #94a3b8;
+}
+
+.dp-shortcut--clear:hover {
+  background-color: #fef2f2 !important;
+  border-color: #fecaca !important;
+  color: #dc2626 !important;
+}
+
+/* --- RESPONSIVIDADE ---
+   A largura mínima do painel é 300px — garantida pelo JS em updatePosition.
+   Em telas muito estreitas o painel se ajusta ao viewport automaticamente. */
+
+/* --- RESPEITO À PREFERÊNCIA DE MOVIMENTO REDUZIDO --- */
+@media (prefers-reduced-motion: reduce) {
+  .dp-panel,
+  .dp-day,
+  .dp-year-cell,
+  .dp-input {
+    transition-duration: 0.001ms !important;
+    animation: none !important;
+  }
+}

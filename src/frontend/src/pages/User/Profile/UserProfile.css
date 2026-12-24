@@ -1,0 +1,250 @@
+/* ==========================================================================
+   UserProfile — complementos ao Profile.css para perfil público
+   ========================================================================== */
+
+.uprf-aside {
+  display: grid;
+  gap: 20px;
+}
+
+/* Carrossel de estabelecimentos */
+.uprf-carousel-panel {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.uprf-carousel-panel .carousel {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.uprf-carousel-panel .carousel-track {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 14px;
+  padding: 4px 2px 10px;
+  margin: -4px -2px -10px;
+}
+
+.uprf-carousel-panel .carousel-arrow {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.uprf-carousel-panel .carousel-arrow-left {
+  margin-right: 10px;
+}
+
+.uprf-carousel-panel .carousel-arrow-right {
+  margin-left: 10px;
+}
+
+.uprf-est-card {
+  display: flex;
+  flex-direction: column;
+  width: calc((100% - 14px) / 2.25);
+  min-width: 210px;
+  overflow: hidden;
+  color: var(--color-dark);
+  text-decoration: none;
+  background: var(--color-white);
+  border: 1px solid var(--prf-line-strong);
+  border-radius: 12px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.uprf-est-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-primary);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+}
+
+.uprf-est-cover {
+  width: 100%;
+  height: 136px;
+  background: var(--color-gray-light);
+  overflow: hidden;
+}
+
+.uprf-est-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.uprf-est-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #94a3b8;
+}
+
+.uprf-est-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px 14px;
+}
+
+.uprf-est-cat {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+}
+
+.uprf-est-body h3 {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.uprf-est-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--color-gray);
+}
+
+/* Estrelas */
+.uprf-stars {
+  position: relative;
+  display: inline-block;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.uprf-stars__empty {
+  color: #cbd5e1;
+}
+
+.uprf-stars__full {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  color: var(--color-primary);
+}
+
+/* Principais avaliações */
+.uprf-reviews {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+
+.uprf-review {
+  padding: 16px 18px;
+  background: #fbfbfb;
+  border: 1px solid var(--prf-line);
+  border-radius: 10px;
+}
+
+.uprf-review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.uprf-review__date {
+  font-size: 13px;
+}
+
+.uprf-review__target {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--color-gray);
+}
+
+.uprf-review__comment {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-dark);
+  white-space: pre-line;
+}
+
+.uprf-review__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.uprf-review__photo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 1px solid var(--prf-line);
+  border-radius: 8px;
+}
+
+.uprf-review__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Contatos na coluna lateral */
+.uprf-contacts {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+
+.uprf-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: var(--color-dark);
+  text-decoration: none;
+  background: #fbfbfb;
+  border: 1px solid var(--prf-line);
+  border-radius: 10px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.uprf-contact-item:hover {
+  border-color: var(--color-primary);
+  background: rgba(255, 107, 53, 0.05);
+}
+
+.uprf-contact-item .prf-icon {
+  color: var(--color-primary);
+}
+
+.uprf-contact-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-gray);
+}
+
+.uprf-contact-value {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .uprf-est-card {
+    width: calc((100% - 12px) / 1.35);
+    min-width: 190px;
+  }
+}

@@ -1,0 +1,723 @@
+/* ==========================================================================
+   EstablishmentEdit — edição do estabelecimento
+
+   Mesmo visual da página de detalhes: faixa preta no topo com linha laranja,
+   fundo cinza claro e painéis brancos arredondados.
+   Usa as variáveis do index.css (cores, fonte) e os botões globais
+   (.btn, .btn-primary, .btn-app, .btn-app--secondary, .btn-app--tertiary).
+   Todas as classes desta página começam com "ede-" para não misturar com outras.
+
+   ÍNDICE
+   1. Base
+   2. Cabeçalho (faixa preta)
+   3. Painéis e campos
+   4. Categorias e infraestrutura (chips)
+   5. Fotos
+   6. Mapa
+   7. Barra de ações
+   8. Mensagens (erro) e carregamento
+   9. Telas pequenas e movimento reduzido
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. BASE
+   -------------------------------------------------------------------------- */
+
+.ede-page {
+  --ede-line: #e5e5e5;        /* bordas leves dos painéis */
+  --ede-line-strong: #d4d4d4; /* bordas dos campos */
+  --ede-danger: #b91c1c;      /* texto de erro */
+  --ede-danger-bg: #fee2e2;
+
+  font-family: var(--font-main);
+  color: var(--color-dark);
+}
+
+.ede-page button,
+.ede-page input,
+.ede-page select,
+.ede-page textarea {
+  font-family: inherit;
+}
+
+/* Contorno de foco (quem navega pelo teclado precisa ver onde está) */
+.ede-page a:focus-visible,
+.ede-page button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Texto só para leitores de tela (some da vista, mas continua acessível) */
+.ede-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Centraliza o conteúdo com largura máxima */
+.ede-container {
+  width: min(1120px, 100% - 48px);
+  margin-inline: auto;
+}
+
+.ede-icon {
+  flex: none;
+}
+
+
+/* --------------------------------------------------------------------------
+   2. CABEÇALHO (FAIXA PRETA)
+   -------------------------------------------------------------------------- */
+
+.ede-hero {
+  padding: 32px 0 40px;
+  color: var(--color-white);
+  background: var(--color-dark);
+  border-bottom: 4px solid var(--color-primary);
+}
+
+.ede-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.ede-back:hover {
+  color: var(--color-white);
+}
+
+.ede-back .ede-icon {
+  color: var(--color-primary);
+}
+
+.ede-hero h1 {
+  font-size: clamp(28px, 4.5vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.ede-content {
+  padding: 32px 0 0;
+  background: var(--color-gray-light);
+}
+
+
+/* --------------------------------------------------------------------------
+   3. PAINÉIS E CAMPOS
+   -------------------------------------------------------------------------- */
+
+.ede-form {
+  display: grid;
+  gap: 20px;
+}
+
+.ede-panel {
+  padding: 24px 28px;
+  background: var(--color-white);
+  border: 1px solid var(--ede-line);
+  border-radius: 14px;
+}
+
+.ede-panel h2 {
+  margin-bottom: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ede-panel h3 {
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ede-panel__intro {
+  margin-bottom: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-gray);
+}
+
+/* Grade dos campos: 2 colunas; "wide" ocupa a linha toda */
+.ede-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+  margin-top: 16px;
+}
+
+.ede-field--wide {
+  grid-column: 1 / -1;
+}
+
+/* Endereço: 3 colunas */
+.ede-grid--address {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.ede-grid--address > .ede-field {
+  grid-column: span 2;
+}
+
+.ede-grid--address > .ede-field:nth-child(2) {
+  grid-column: span 4; /* rua */
+}
+
+.ede-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ede-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ede-required {
+  color: var(--color-primary-hover);
+}
+
+.ede-field input,
+.ede-field select,
+.ede-field textarea {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 15px;
+  color: var(--color-dark);
+  background: var(--color-white);
+  border: 1px solid var(--ede-line-strong);
+  border-radius: 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ede-field textarea {
+  min-height: 140px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.ede-field input::placeholder,
+.ede-field textarea::placeholder {
+  color: #9a9a9a;
+}
+
+.ede-field input:focus,
+.ede-field select:focus,
+.ede-field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+}
+
+.ede-field [aria-invalid="true"] {
+  border-color: var(--ede-danger);
+  background: #fffafa;
+}
+
+.ede-field input[readonly],
+.ede-field select:disabled {
+  color: var(--color-gray);
+  background: #f3f4f6;
+  border-color: var(--ede-line);
+  cursor: not-allowed;
+}
+
+.ede-field input[readonly]:focus,
+.ede-field select:disabled:focus {
+  border-color: var(--ede-line);
+  box-shadow: none;
+}
+
+.ede-cep-status {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.ede-cep-status--loading {
+  color: var(--color-gray);
+}
+
+.ede-cep-status--success {
+  color: #166534;
+}
+
+.ede-cep-status--warning {
+  color: #92400e;
+}
+
+.ede-cep-status--error {
+  color: var(--ede-danger);
+}
+
+.ede-hint {
+  font-size: 13px;
+  color: var(--color-gray);
+}
+
+.ede-error {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ede-danger);
+}
+
+/* Botão com cara de link (ex.: "Tentar novamente") */
+.ede-text-button {
+  padding: 0;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--color-dark);
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.ede-text-button:hover {
+  color: var(--color-primary-hover);
+}
+
+
+/* --------------------------------------------------------------------------
+   4. CATEGORIAS E INFRAESTRUTURA (CHIPS)
+   -------------------------------------------------------------------------- */
+
+.ede-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+}
+
+/* A caixa de seleção de verdade fica escondida; o texto vira o "botão" */
+.ede-chip {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.ede-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ede-chip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #262626;
+  background: var(--color-white);
+  border: 1px solid var(--ede-line-strong);
+  border-radius: 999px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.ede-chip:hover span {
+  border-color: var(--color-primary);
+}
+
+/* Marcado: fundo com toque de laranja, contorno laranja e um "✓" (não depende só da cor) */
+.ede-chip input:checked + span {
+  font-weight: 600;
+  background: rgba(255, 107, 53, 0.14);
+  border-color: var(--color-primary);
+}
+
+.ede-chip input:checked + span::before {
+  content: "✓";
+  font-size: 12px;
+  color: var(--color-primary-hover);
+}
+
+.ede-chip input:focus-visible + span {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+
+/* --------------------------------------------------------------------------
+   5. FOTOS
+   -------------------------------------------------------------------------- */
+
+/* Área tracejada para escolher ou arrastar fotos */
+.ede-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 20px;
+  text-align: center;
+  background: #fbfbfb;
+  border: 2px dashed var(--ede-line-strong);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.ede-dropzone:hover,
+.ede-dropzone--dragging {
+  background: rgba(255, 107, 53, 0.06);
+  border-color: var(--color-primary);
+}
+
+.ede-dropzone .ede-icon {
+  color: var(--color-primary);
+}
+
+.ede-dropzone__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ede-dropzone__hint {
+  font-size: 13px;
+  color: var(--color-gray);
+}
+
+/* Quando o campo escondido recebe foco pelo teclado, a área tracejada mostra o contorno */
+#ede-gallery:focus-visible + .ede-dropzone {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.ede-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+  list-style: none;
+}
+
+.ede-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-dark);
+  border-radius: 10px;
+}
+
+.ede-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Etiquetas "Capa" e "Nova", no canto de baixo */
+.ede-photo__tag {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-dark);
+  background: var(--color-white);
+  border-radius: 999px;
+}
+
+.ede-photo__tag--new {
+  left: auto;
+  right: 8px;
+  color: var(--color-white);
+  background: var(--color-primary-hover);
+}
+
+/* O X no canto de cima de cada foto */
+.ede-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--color-white);
+  background: rgba(18, 18, 18, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.ede-remove:hover {
+  background: var(--ede-danger);
+}
+
+
+/* --------------------------------------------------------------------------
+   6. MAPA
+   -------------------------------------------------------------------------- */
+
+.ede-map-block {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ede-line);
+}
+
+.ede-map-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ede-map-tools .btn-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* "isolation" mantém as camadas internas do mapa dentro dele (não passam por cima da barra de ações) */
+.ede-map {
+  height: 360px;
+  isolation: isolate;
+  background: #e5e3df;
+  border: 1px solid var(--ede-line-strong);
+  border-radius: 12px;
+}
+
+.ede-map-message {
+  min-height: 22px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--color-gray);
+}
+
+/* Pino laranja desenhado com CSS (uma gota virada para baixo) */
+.ede-pin span {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+  background: var(--color-primary);
+  border: 3px solid var(--color-white);
+  border-radius: 50% 50% 50% 0;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  transform: rotate(-45deg);
+}
+
+.ede-pin span::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-white);
+  border-radius: 50%;
+}
+
+
+/* --------------------------------------------------------------------------
+   7. BARRA DE AÇÕES (fica colada embaixo da tela ao rolar)
+   -------------------------------------------------------------------------- */
+
+.ede-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 8px -24px 0;
+  padding: 14px 24px;
+  background: var(--color-white);
+  border-top: 1px solid var(--ede-line);
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.ede-actions__message {
+  flex: 1;
+  min-width: 200px;
+  font-size: 14px;
+  color: var(--color-gray);
+}
+
+.ede-actions__message--error {
+  font-weight: 600;
+  color: var(--ede-danger);
+}
+
+.ede-actions__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+
+/* --------------------------------------------------------------------------
+   8. MENSAGENS (ERRO) E CARREGAMENTO
+   -------------------------------------------------------------------------- */
+
+.ede-message {
+  margin-bottom: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 24px;
+  text-align: center;
+  background: var(--color-white);
+  border: 1px dashed #cfcfcf;
+  border-radius: 14px;
+}
+
+.ede-message__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: var(--ede-danger);
+  background: var(--ede-danger-bg);
+  border-radius: 50%;
+}
+
+.ede-message h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ede-message p {
+  max-width: 44ch;
+  line-height: 1.55;
+  color: var(--color-gray);
+}
+
+.ede-message__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.ede-skeleton-area {
+  display: grid;
+  gap: 20px;
+  padding-bottom: 72px;
+}
+
+.ede-skeleton {
+  background: linear-gradient(90deg, #ececec 25%, #f6f6f6 50%, #ececec 75%);
+  background-size: 200% 100%;
+  border-radius: 14px;
+  animation: ede-shimmer 1.4s ease-in-out infinite;
+}
+
+.ede-skeleton--panel {
+  height: 180px;
+}
+
+@keyframes ede-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   9. TELAS PEQUENAS E MOVIMENTO REDUZIDO
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  /* Endereço: rua em linha inteira, o resto em duas colunas */
+  .ede-grid--address {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ede-grid--address > .ede-field,
+  .ede-grid--address > .ede-field:nth-child(2) {
+    grid-column: span 1;
+  }
+
+  .ede-grid--address > .ede-field:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .ede-hero {
+    padding: 24px 0 32px;
+  }
+
+  .ede-panel {
+    padding: 20px;
+  }
+
+  /* Um campo por linha */
+  .ede-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ede-grid--address {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ede-map {
+    height: 300px;
+  }
+
+  .ede-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ede-actions {
+    margin-inline: -24px;
+  }
+
+  .ede-actions__buttons {
+    width: 100%;
+  }
+
+  .ede-actions__buttons > * {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* Quem pediu menos animação no sistema não vê o brilho do carregamento */
+@media (prefers-reduced-motion: reduce) {
+  .ede-skeleton {
+    animation: none;
+  }
+
+  .ede-page * {
+    transition: none !important;
+  }
+}

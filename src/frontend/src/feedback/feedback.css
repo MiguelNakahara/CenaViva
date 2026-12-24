@@ -1,0 +1,423 @@
+/* ======================================================================
+   FEEDBACK SYSTEM — Toast notifications + Modal dialogs
+   Importar uma vez no ponto de entrada da aplicação (ex: main.jsx ou App.jsx)
+   ====================================================================== */
+
+/* -----------------------------------------------------------------------
+   VARIÁVEIS INTERNAS DE FEEDBACK
+   Derivadas das variáveis globais do projeto (index.css), mas com aliases
+   específicos para facilitar manutenção deste sistema isolado.
+   ----------------------------------------------------------------------- */
+:root {
+  --feedback-success-color:  #16a34a;
+  --feedback-success-bg:     #f0fdf4;
+  --feedback-success-border: #bbf7d0;
+
+  --feedback-error-color:    #dc2626;
+  --feedback-error-bg:       #fef2f2;
+  --feedback-error-border:   #fecaca;
+
+  --feedback-warning-color:  #d97706;
+  --feedback-warning-bg:     #fffbeb;
+  --feedback-warning-border: #fde68a;
+
+  --feedback-info-color:     #2563eb;
+  --feedback-info-bg:        #eff6ff;
+  --feedback-info-border:    #bfdbfe;
+
+  --feedback-confirm-color:  var(--color-primary);
+  --feedback-confirm-bg:     #fff7f4;
+  --feedback-confirm-border: rgba(255, 107, 53, 0.3);
+
+  /* Valores ajustados para um visual mais sóbrio e corporativo */
+  --feedback-radius: 6px; 
+  --feedback-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* =======================================================================
+   TOAST STACK — container flutuante no canto inferior direito
+   ====================================================================== */
+.toast-stack {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 9999;
+  pointer-events: none; /* o stack não captura cliques, só os toasts filhos */
+}
+
+/* =======================================================================
+   TOAST ITEM
+   ====================================================================== */
+.toast {
+  pointer-events: all;
+  display: grid;
+  /* ícone | texto | botão fechar */
+  grid-template-columns: 40px 1fr 28px;
+  grid-template-rows: auto auto;
+  align-items: start;
+  gap: 0 12px;
+  background-color: var(--color-white);
+  border: 1px solid transparent;
+  border-radius: var(--feedback-radius);
+  box-shadow: var(--feedback-shadow);
+  padding: 16px 14px 20px 16px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  position: relative;
+  overflow: hidden;
+  /* Entrada: desliza da direita */
+  animation: toastEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  cursor: default;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.toast:hover {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Saída: desliza para a direita e esmaece */
+.toast--exiting {
+  animation: toastExit 0.35s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translateX(60px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes toastExit {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(60px) scale(0.95);
+  }
+}
+
+/* --- Variantes de cor --- */
+.toast--success { border-color: var(--feedback-success-border); background-color: var(--feedback-success-bg); }
+.toast--error   { border-color: var(--feedback-error-border);   background-color: var(--feedback-error-bg); }
+.toast--warning { border-color: var(--feedback-warning-border); background-color: var(--feedback-warning-bg); }
+.toast--info    { border-color: var(--feedback-info-border);    background-color: var(--feedback-info-bg); }
+
+/* --- Ícone --- */
+.toast__icon-wrap {
+  grid-row: 1;
+  grid-column: 1;
+  padding-top: 2px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.toast__icon {
+  font-size: 22px;
+}
+
+.toast--success .toast__icon { color: var(--feedback-success-color); }
+.toast--error   .toast__icon { color: var(--feedback-error-color); }
+.toast--warning .toast__icon { color: var(--feedback-warning-color); }
+.toast--info    .toast__icon { color: var(--feedback-info-color); }
+
+/* --- Corpo (título + mensagem) --- */
+.toast__body {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.toast__title {
+  font-size: 14px;
+  font-weight: 700; /* Reduzido de 800 para um negrito mais elegante */
+  color: var(--color-dark);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.toast__message {
+  font-size: 13px;
+  color: var(--color-gray);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* --- Botão fechar --- */
+.toast__close {
+  grid-row: 1;
+  grid-column: 3;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #94a3b8;
+  font-size: 14px;
+  padding: 2px;
+  border-radius: 4px; /* Ajustado para acompanhar os novos raios */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.toast__close:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: var(--color-dark);
+}
+
+/* --- Barra de progresso --- */
+.toast__progress-track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: rgba(0, 0, 0, 0.06);
+  border-radius: 0 0 var(--feedback-radius) var(--feedback-radius);
+  overflow: hidden;
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.toast__progress-bar {
+  height: 100%;
+  border-radius: inherit;
+  width: 100%;
+}
+
+.toast--success .toast__progress-bar { background-color: var(--feedback-success-color); }
+.toast--error   .toast__progress-bar { background-color: var(--feedback-error-color); }
+.toast--warning .toast__progress-bar { background-color: var(--feedback-warning-color); }
+.toast--info    .toast__progress-bar { background-color: var(--feedback-info-color); }
+
+/* =======================================================================
+   MODAL OVERLAY
+   ====================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9000;
+  visibility: hidden;
+  transition: background-color 0.3s ease, visibility 0.3s;
+}
+
+.modal-overlay--open {
+  background-color: rgba(0, 0, 0, 0.55);
+  visibility: visible;
+  backdrop-filter: blur(3px);
+}
+
+/* =======================================================================
+   MODAL DIALOG
+   ====================================================================== */
+.modal {
+  background-color: var(--color-white);
+  border-radius: 12px; /* Reduzido de 24px para um visual mais sóbrio */
+  box-shadow: var(--feedback-shadow);
+  padding: 32px 32px 28px;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  /* Estado inicial: invisível e menor */
+  opacity: 0;
+  transform: scale(0.95) translateY(10px); /* Entrada mais sutil */
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal--open {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* --- Ícone grande do modal --- */
+.modal__icon-wrap {
+  width: 60px; /* Levemente menor para elegância */
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.modal__icon {
+  font-size: 28px;
+}
+
+.modal--success .modal__icon-wrap { background-color: var(--feedback-success-bg); }
+.modal--success .modal__icon      { color: var(--feedback-success-color); }
+
+.modal--error .modal__icon-wrap   { background-color: var(--feedback-error-bg); }
+.modal--error .modal__icon        { color: var(--feedback-error-color); }
+
+.modal--warning .modal__icon-wrap,
+.modal--confirm .modal__icon-wrap { background-color: var(--feedback-warning-bg); }
+.modal--warning .modal__icon,
+.modal--confirm .modal__icon      { color: var(--feedback-warning-color); }
+
+.modal--info .modal__icon-wrap    { background-color: var(--feedback-info-bg); }
+.modal--info .modal__icon         { color: var(--feedback-info-color); }
+
+/* Animação sem o efeito "bounce" exagerado, mais madura */
+.modal--open .modal__icon-wrap {
+  animation: iconPop 0.35s ease-out 0.1s both;
+}
+
+@keyframes iconPop {
+  from { transform: scale(0.8); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* --- Textos --- */
+.modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal__title {
+  font-size: 18px; /* Levemente reduzido para focar na mensagem */
+  font-weight: 700;
+  color: var(--color-dark);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.modal__message {
+  font-size: 14px;
+  color: var(--color-gray);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* --- Botões de ação --- */
+.modal__actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.modal__btn {
+  flex: 1;
+  padding: 10px 16px; /* Ajuste para não ficar tão "gordinho" */
+  border-radius: 6px; /* Bordas retas corporativas */
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.modal__btn:active {
+  transform: scale(0.98);
+}
+
+/* Cancelar — neutro */
+.modal__btn--cancel {
+  background-color: var(--color-gray-light);
+  color: var(--color-dark);
+}
+
+.modal__btn--cancel:hover {
+  background-color: #e2e8f0;
+}
+
+/* Confirmar — cor varia pelo tipo do modal */
+.modal__btn--confirm.modal__btn--success {
+  background-color: var(--feedback-success-color);
+  color: #fff;
+}
+.modal__btn--confirm.modal__btn--success:hover {
+  background-color: #15803d;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+}
+
+.modal__btn--confirm.modal__btn--error {
+  background-color: var(--feedback-error-color);
+  color: #fff;
+}
+.modal__btn--confirm.modal__btn--error:hover {
+  background-color: #b91c1c;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+}
+
+.modal__btn--confirm.modal__btn--warning,
+.modal__btn--confirm.modal__btn--confirm {
+  background-color: var(--feedback-warning-color);
+  color: #fff;
+}
+.modal__btn--confirm.modal__btn--warning:hover,
+.modal__btn--confirm.modal__btn--confirm:hover {
+  background-color: #b45309;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+}
+
+.modal__btn--confirm.modal__btn--info {
+  background-color: var(--color-primary);
+  color: #fff;
+}
+.modal__btn--confirm.modal__btn--info:hover {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.25);
+}
+
+/* =======================================================================
+   RESPONSIVIDADE
+   ====================================================================== */
+@media (max-width: 480px) {
+  .toast-stack {
+    bottom: 16px;
+    right: 16px;
+    left: 16px;
+  }
+
+  .toast {
+    width: 100%;
+  }
+
+  .modal {
+    padding: 24px 20px 20px;
+    border-radius: 12px;
+  }
+
+  .modal__actions {
+    flex-direction: column-reverse;
+  }
+}
+
+/* =======================================================================
+   RESPEITO À PREFERÊNCIA DE MOVIMENTO REDUZIDO
+   ====================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast--exiting,
+  .modal,
+  .modal-overlay,
+  .modal__icon-wrap {
+    animation: none !important;
+    transition-duration: 0.001ms !important;
+  }
+}

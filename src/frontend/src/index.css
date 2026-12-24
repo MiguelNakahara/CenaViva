@@ -1,0 +1,192 @@
+/* Configuração de Fontes e Variáveis Globais */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+:root {
+  /* Cores Principais do Protótipo */
+  --color-primary: #FF6B35;       /* Laranja dos botões e destaques */
+  --color-primary-hover: #D95426; /* Laranja um pouco mais escuro para o hover */
+  --color-dark: #121212;          /* Fundo do Header/Footer e seções escuras */
+  --color-dark-light: #1A1A1A;    /* Variação para cards ou backgrounds secundários */
+  --color-white: #FFFFFF;         /* Textos claros e fundos brancos */
+  --color-gray: #666666;          /* Textos secundários/descrições */
+  --color-gray-light: #F4F4F4;    /* Fundos alternados bem claros */
+  
+  /* Tipografia */
+  --font-main: 'Inter', sans-serif;
+}
+
+/* Reset Básico */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--color-white);
+  color: var(--color-dark);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+#root > main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+/* Faz o fundo de cada página esticar até o rodapé quando o conteúdo é curto */
+#root > main > .det-page,
+#root > main > .ede-page,
+#root > main > .reg-page,
+#root > main > .est-page,
+#root > main > .edt-page,
+#root > main > .prf-page,
+#root > main > .pft-page,
+#root > main > .epft-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+#root > main > .det-page > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+#root > main > .det-page > .det-content,
+#root > main > .det-page > form > .det-content,
+#root > main > .ede-page > .ede-content,
+#root > main > .reg-page > .reg-content,
+#root > main > .est-page > .est-content,
+#root > main > .edt-page > .edt-content,
+#root > main > .prf-page > .prf-content {
+  flex: 1 0 auto;
+}
+
+/* Estilos de Botões Globais (Utilitários) */
+.btn {
+  padding: 10px 24px;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 14px;
+}
+
+.btn-app {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  font-family: var(--font-main);
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px; 
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease-in-out;
+  text-decoration: none;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02); 
+}
+
+.btn-app:active {
+  transform: scale(0.96); 
+}
+
+.btn-app:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+
+
+.btn-app--add {
+  background-color: rgba(255, 107, 53, 0.06); 
+  color: var(--color-primary);
+  border: 1px dashed var(--color-primary);
+}
+
+.btn-app--add:hover {
+  background-color: rgba(255, 107, 53, 0.12);
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.1);
+}
+
+
+/* --- MODIFICADOR: SECUNDÁRIO (Outline Clean) --- */
+.btn-app--secondary {
+  background-color: #f1f5f9; 
+  color: #475569; 
+  border: 1px solid #e2e8f0; 
+}
+
+.btn-app--secondary:hover {
+  background-color: #e2e8f0; 
+  color: var(--color-dark);
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+
+/* --- MODIFICADOR: TERCIÁRIO (Ação Fantasma / Link Textual) --- */
+.btn-app--tertiary {
+  background-color: rgba(239, 68, 68, 0.06); 
+  color: #ef4444; 
+  padding: 8px 16px; 
+  font-size: 13px;
+  border-radius: 8px;
+}
+.btn-app--tertiary:hover {
+  background-color: rgba(239, 68, 68, 0.12); 
+  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.08);
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border: none;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--color-white);
+  border: 1px solid var(--color-white);
+}
+
+.btn-outline:hover {
+  background-color: var(--color-white);
+  color: var(--color-dark);
+}
+
+.btn-outline-orange {
+  background-color: transparent;
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+}
+
+.btn-outline-orange:hover {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}

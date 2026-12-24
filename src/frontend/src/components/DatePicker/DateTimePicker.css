@@ -1,0 +1,72 @@
+/* ======================================================================
+   DATE TIME PICKER — complemento ao DatePicker.css para seleção de hora
+   ====================================================================== */
+
+.dtp-year-list {
+  height: auto;
+  max-height: 220px;
+}
+
+.dtp-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.dtp-time-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-dark);
+}
+
+.dtp-time-icon {
+  font-size: 13px;
+  color: var(--color-primary);
+}
+
+.dtp-time-selects {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dtp-select {
+  padding: 6px 8px;
+  font-family: var(--font-main);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-dark);
+  background: var(--color-white);
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dtp-select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.dtp-colon {
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.dtp-shortcut--ok {
+  color: var(--color-white);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.dtp-shortcut--ok:hover {
+  color: var(--color-white) !important;
+  background: var(--color-primary-hover) !important;
+  border-color: var(--color-primary-hover) !important;
+}

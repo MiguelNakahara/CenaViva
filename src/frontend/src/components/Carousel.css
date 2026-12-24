@@ -1,0 +1,124 @@
+/* ======================================================================
+   CAROUSEL — generic horizontal navigation (arrows + drag)
+   ====================================================================== */
+
+.carousel {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.carousel-track {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px 14px 30px;
+  margin: -24px -14px -30px;
+}
+
+/* Center cards vertically so only the hovered card grows tall */
+.carousel-track:has(.event-card, .artist-card, .venue-card) {
+  align-items: center;
+}
+
+/* Pause scroll snap while a card expands and pushes siblings */
+.carousel-track:has(.event-card:hover, .artist-card:hover, .venue-card:hover) {
+  scroll-snap-type: none;
+}
+
+.carousel-track.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+/* Hide native scrollbar while keeping scroll functionality */
+.carousel-track {
+  scrollbar-width: none;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Each direct child of the track becomes a slide with individual snap */
+.carousel-track > * {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* --- ARROWS --- */
+.carousel-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  border: 1px solid #e2e8f0;
+  color: var(--color-dark);
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+  z-index: 3;
+}
+
+.carousel-arrow-left {
+  margin-right: 14px;
+}
+
+.carousel-arrow-right {
+  margin-left: 14px;
+}
+
+.carousel-arrow:hover:not(:disabled) {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-color: var(--color-primary);
+  transform: scale(1.06);
+  box-shadow: 0 10px 24px rgba(255, 107, 53, 0.25);
+}
+
+.carousel-arrow:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.carousel-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
+.carousel-arrow:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .carousel-arrow {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    font-size: 13px;
+  }
+
+  .carousel-arrow-left {
+    margin-right: 8px;
+  }
+
+  .carousel-arrow-right {
+    margin-left: 8px;
+  }
+
+  .carousel-track {
+    gap: 14px;
+  }
+}

@@ -1,0 +1,1341 @@
+/* ==========================================================================
+   Portfolio — portfólio público do artista
+
+   Visual escuro e editorial: fundo preto, rótulos pequenos em caixa alta,
+   título grande ao lado do texto, galeria em carrossel e cartões com texto
+   sobre a imagem. O laranja aparece só nos destaques (estrelas, setas, foco).
+
+   Usa as variáveis do index.css (cores, fonte) e os botões globais
+   (.btn, .btn-primary, .btn-app, .btn-app--secondary).
+   Todas as classes desta página começam com "pft-" para não misturar com outras.
+
+   ÍNDICE
+   1. Base
+   2. Faixa do topo e emblemas
+   3. Seções, títulos e biografia
+   4. Informações de contratação
+   5. Galeria (carrossel) e janela de foto ampliada
+   6. Música e vídeos
+   7. Documentos
+   8. Avaliações
+   9. Contato, site e redes sociais
+   10. Mensagens (erro), vazio e carregamento
+   11. Telas pequenas e movimento reduzido
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. BASE
+   -------------------------------------------------------------------------- */
+
+.pft-page {
+  --pft-text: var(--color-white);
+  --pft-text-soft: rgba(255, 255, 255, 0.72); /* textos secundários (contraste bom no preto) */
+  --pft-line: rgba(255, 255, 255, 0.16);      /* linhas finas */
+  --pft-success: #86efac;                      /* verde claro de "disponível" */
+
+  min-height: 100vh;
+  font-family: var(--font-main);
+  color: var(--pft-text);
+  background: var(--color-dark);
+}
+
+.pft-page button {
+  font-family: inherit;
+}
+
+/* Contorno de foco (quem navega pelo teclado precisa ver onde está) */
+.pft-page a:focus-visible,
+.pft-page button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Texto só para leitores de tela (some da vista, mas continua acessível) */
+.pft-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Centraliza o conteúdo com largura máxima */
+.pft-container {
+  width: min(1120px, 100% - 48px);
+  margin-inline: auto;
+}
+
+.pft-icon {
+  flex: none;
+}
+
+.pft-muted {
+  font-size: 14px;
+  color: var(--pft-text-soft);
+}
+
+/* Estrelas: as cinzas ficam embaixo e as laranjas por cima, cortadas na proporção da nota */
+.pft-stars {
+  position: relative;
+  display: inline-block;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.pft-stars__empty {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.pft-stars__full {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  color: var(--color-primary);
+}
+
+
+/* --------------------------------------------------------------------------
+   2. FAIXA DO TOPO E EMBLEMAS
+   -------------------------------------------------------------------------- */
+
+.pft-hero {
+  padding: 40px 0 44px;
+  background: var(--color-dark);
+  border-bottom: 4px solid var(--color-primary);
+}
+
+/* Foto + informações + botão. O min-height evita "pulo" quando os dados chegam. */
+.pft-hero__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 28px;
+  min-height: 112px;
+}
+
+.pft-hero__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pft-hero h1 {
+  font-size: clamp(28px, 4.5vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* Cidade e disponibilidade */
+.pft-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 12px;
+  font-size: 15px;
+  list-style: none;
+}
+
+.pft-hero__meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pft-hero__meta .pft-icon {
+  color: var(--color-primary);
+}
+
+/* Disponibilidade para contratação */
+.pft-availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pft-text-soft);
+  border: 1px solid var(--pft-line);
+  border-radius: 999px;
+}
+
+.pft-availability[data-available="true"] {
+  color: var(--pft-success);
+  border-color: rgba(134, 239, 172, 0.45);
+}
+
+/* Botão "Chamar no WhatsApp" */
+.pft-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Foto do artista */
+.pft-avatar {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  background: var(--color-dark-light);
+  border: 3px solid var(--color-primary);
+  border-radius: 50%;
+}
+
+/* Sem foto: círculo com as iniciais do nome */
+.pft-avatar--initials {
+  display: grid;
+  place-items: center;
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+/* Emblemas (nota e categorias), no estilo dos prêmios de um cartaz de filme */
+.pft-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 36px;
+  margin-top: 36px;
+  list-style: none;
+}
+
+.pft-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pft-laurel {
+  flex: none;
+  width: 26px;
+  height: 68px;
+  color: var(--pft-text);
+}
+
+/* O louro da direita é o da esquerda espelhado */
+.pft-laurel--flipped {
+  transform: scaleX(-1);
+}
+
+.pft-badge__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 80px;
+  max-width: 180px;
+  text-align: center;
+}
+
+.pft-badge__label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pft-text-soft);
+}
+
+.pft-badge__title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.pft-badge__link {
+  font-size: 12px;
+  color: var(--pft-text-soft);
+  text-underline-offset: 3px;
+}
+
+.pft-badge__link:hover {
+  color: var(--color-white);
+}
+
+
+/* --------------------------------------------------------------------------
+   3. SEÇÕES, TÍTULOS E BIOGRAFIA
+   -------------------------------------------------------------------------- */
+
+.pft-section {
+  padding: 72px 0 0;
+}
+
+.pft-section:last-of-type {
+  padding-bottom: 96px;
+}
+
+/* Rótulo pequeno em caixa alta no começo de cada seção */
+.pft-label {
+  margin-bottom: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pft-text-soft);
+}
+
+/* Título grande à esquerda e texto à direita */
+.pft-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 64px;
+  align-items: start;
+}
+
+.pft-headline {
+  font-size: clamp(26px, 3.4vw, 40px);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+/* Nome do artista: sublinhado laranja, como o traço à mão da referência */
+.pft-headline__mark {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+/* Biografia: respeita as quebras de linha que o artista escreveu */
+.pft-bio {
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.75;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--pft-text-soft);
+}
+
+
+/* --------------------------------------------------------------------------
+   4. INFORMAÇÕES DE CONTRATAÇÃO
+   -------------------------------------------------------------------------- */
+
+.pft-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 24px 32px;
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--pft-line);
+}
+
+.pft-fact dt {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pft-text-soft);
+}
+
+.pft-fact dd {
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums; /* números com a mesma largura */
+}
+
+
+/* --------------------------------------------------------------------------
+   5. GALERIA (CARROSSEL) E JANELA DE FOTO AMPLIADA
+   -------------------------------------------------------------------------- */
+
+/* O carrossel tem a mesma largura do conteúdo da página (alinhado com os outros
+   blocos). A foto do centro aparece inteira; as vizinhas são cortadas na borda
+   do carrossel, mas com um esmaecido suave (máscara) em vez de um corte seco. */
+.pft-carousel {
+  --slide-width: min(640px, 100cqw - 48px); /* largura da foto do centro (cqw = largura do carrossel) */
+  --slide-gap: 16px;
+  --edge-fade: 120px; /* tamanho do esmaecido nas bordas */
+
+  container-type: inline-size; /* permite usar cqw (largura do carrossel) nas medidas */
+  width: min(1120px, 100% - 48px);
+  margin-inline: auto;
+  overflow: hidden;
+  padding-bottom: 4px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--edge-fade), #000 calc(100% - var(--edge-fade)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--edge-fade), #000 calc(100% - var(--edge-fade)), transparent 100%);
+}
+
+/* Faixa com todas as fotos. O padding-left deixa a foto escolhida no centro,
+   e o translateX desliza a faixa de acordo com a foto escolhida (--index). */
+.pft-carousel__track {
+  display: flex;
+  gap: var(--slide-gap);
+  padding-left: calc((100% - var(--slide-width)) / 2);
+  list-style: none;
+  transform: translateX(calc(var(--index) * (var(--slide-width) + var(--slide-gap)) * -1));
+  transition: transform 0.5s ease;
+}
+
+.pft-slide {
+  flex: none;
+  width: var(--slide-width);
+  opacity: 0.4;
+  transition: opacity 0.4s ease;
+}
+
+/* A foto do centro fica com brilho total */
+.pft-slide--center {
+  opacity: 1;
+}
+
+.pft-slide__button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-dark-light);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pft-slide__button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Escurece a parte de baixo da foto do centro para a legenda ficar legível */
+.pft-slide--center .pft-slide__button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0) 45%);
+  pointer-events: none;
+}
+
+.pft-slide--center .pft-slide__button {
+  cursor: zoom-in;
+}
+
+/* Ícone de ampliar, no canto de cima */
+.pft-slide__expand {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--color-white);
+  background: rgba(18, 18, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+}
+
+/* Legenda da foto do centro */
+.pft-slide__caption {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  left: 20px;
+  z-index: 1;
+  display: block;
+  text-align: left;
+}
+
+.pft-slide__title {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pft-slide__subtitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Contador e setas, alinhados ao conteúdo da página */
+.pft-carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(1120px, 100% - 48px);
+  margin: 20px auto 0;
+  font-size: 14px;
+  color: var(--pft-text-soft);
+}
+
+.pft-carousel__buttons {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+/* Botões redondos (anterior, próxima, fechar) */
+.pft-round-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--color-white);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pft-round-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--color-white);
+}
+
+/* Janela (<dialog>) com a foto ampliada */
+.pft-lightbox {
+  width: min(1000px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  padding: 0;
+  margin: auto;
+  overflow: hidden;
+  color: var(--color-white);
+  background: var(--color-dark);
+  border: 0;
+  border-radius: 14px;
+}
+
+.pft-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.pft-lightbox__image {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 120px);
+  object-fit: contain;
+  background: #000;
+}
+
+.pft-lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+}
+
+.pft-lightbox__bar p {
+  min-width: 0;
+  font-size: 14px;
+  color: var(--pft-text-soft);
+  overflow-wrap: anywhere;
+}
+
+
+/* --------------------------------------------------------------------------
+   6. MÚSICA E VÍDEOS
+   -------------------------------------------------------------------------- */
+
+/* Cartão do Spotify */
+.pft-spotify {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--pft-line);
+  border-radius: 10px;
+  transition: border-color 0.2s ease;
+}
+
+.pft-spotify:hover {
+  border-color: var(--color-primary);
+}
+
+.pft-spotify__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.pft-spotify__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--color-dark);
+  background: var(--color-primary);
+  border-radius: 10px;
+}
+
+.pft-spotify__title {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.pft-spotify__hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--pft-text-soft);
+}
+
+.pft-spotify > .pft-icon:last-child {
+  color: var(--color-primary);
+}
+
+/* Espaço entre o Spotify e os vídeos, quando os dois existem */
+.pft-spotify + .pft-cards {
+  margin-top: 24px;
+}
+
+/* Vídeos do YouTube: cartões com texto sobre a miniatura */
+.pft-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  list-style: none;
+}
+
+.pft-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: var(--color-dark-light);
+  border-radius: 6px;
+}
+
+.pft-card img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.3s ease;
+}
+
+.pft-card:hover img {
+  opacity: 0.8;
+}
+
+/* Escurece a parte de baixo para o texto ficar legível */
+.pft-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 60%);
+  pointer-events: none;
+}
+
+/* Botão "play" no canto de cima */
+.pft-card__play {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-dark);
+  background: var(--color-primary);
+  border-radius: 50%;
+}
+
+.pft-card__play .pft-icon {
+  margin-left: 2px; /* centraliza visualmente o triângulo */
+  fill: currentColor;
+}
+
+.pft-card__body {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  left: 20px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* Etiqueta pequena (ex.: "YouTube") */
+.pft-card__tag {
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-dark);
+  background: var(--color-white);
+}
+
+.pft-card__title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.pft-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pft-card:hover .pft-card__more {
+  color: var(--color-primary);
+}
+
+
+/* --------------------------------------------------------------------------
+   7. DOCUMENTOS
+   -------------------------------------------------------------------------- */
+
+.pft-documents {
+  border-bottom: 1px solid var(--pft-line);
+}
+
+/* Cada linha: título | descrição | botão "Abrir" */
+.pft-document {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 120px;
+  align-items: center;
+  gap: 8px 32px;
+  padding: 22px 0;
+  border-top: 1px solid var(--pft-line);
+}
+
+.pft-document h3 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.pft-document p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--pft-text-soft);
+  overflow-wrap: anywhere;
+}
+
+/* Link de texto com seta ("Abrir") */
+.pft-text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-white);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.pft-text-link:hover {
+  color: var(--color-primary);
+}
+
+
+/* Mural de clipping e imprensa: quadros com moldura, como fotos na parede.
+   (Diferente da galeria: aqui é uma grade de quadros quadrados, sem carrossel.) */
+.pft-mural {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 24px;
+  margin-top: 40px;
+  list-style: none;
+}
+
+/* Moldura do quadro */
+.pft-frame {
+  display: block;
+  padding: 10px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--color-dark-light);
+  border: 1px solid var(--pft-line);
+  border-radius: 4px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.pft-frame:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-4px);
+}
+
+/* Passe-partout: a "margem" clara entre a moldura e a imagem */
+.pft-frame__mat {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  padding: 14px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.pft-frame__mat img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* Quadro de arquivo sem miniatura (PDF) */
+.pft-frame__file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pft-text-soft);
+}
+
+.pft-frame__file .pft-icon {
+  color: var(--color-primary);
+}
+
+/* Setinha no canto do quadro: indica que ele abre o arquivo */
+.pft-frame {
+  position: relative;
+}
+
+.pft-frame__open {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--color-white);
+  background: rgba(18, 18, 18, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.pft-frame:hover .pft-frame__open {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* Botão "Exibir mais" do mural */
+.pft-reviews__more.pft-mural__more {
+  margin-top: 28px;
+}
+
+
+/* --------------------------------------------------------------------------
+   8. AVALIAÇÕES
+   -------------------------------------------------------------------------- */
+
+.pft-section--reviews {
+  margin-top: 24px;
+  padding-top: 56px;
+  border-top: 1px solid var(--pft-line);
+}
+
+/* Resumo à esquerda e lista à direita */
+.pft-reviews-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px 64px;
+  align-items: start;
+}
+
+.pft-rating-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pft-rating-summary__number {
+  font-size: 64px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.pft-reviews {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+}
+
+.pft-review {
+  padding: 20px 22px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+}
+
+.pft-review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.pft-review__author-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-white);
+  text-decoration: none;
+  min-width: 0;
+}
+
+a.pft-review__author-link:hover .pft-review__author {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pft-review__avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pft-review__avatar--initials {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-white);
+  background: var(--color-primary);
+  border-color: transparent;
+}
+
+.pft-review__author {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  transition: color 0.15s ease;
+}
+
+.pft-review__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.pft-review__comment {
+  margin-top: 12px;
+  max-width: 66ch;
+  line-height: 1.65;
+  color: var(--pft-text-soft);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Miniaturas de fotos anexadas na avaliação */
+.pft-review__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pft-review__photo {
+  display: block;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  cursor: zoom-in;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.pft-review__photo:hover {
+  transform: scale(1.04);
+  border-color: var(--color-primary);
+}
+
+.pft-review__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Modal de foto ampliada da avaliação */
+.pft-review-dialog {
+  margin: auto;
+  padding: 0;
+  max-width: min(900px, 92vw);
+  max-height: 90vh;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.pft-review-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.pft-review-dialog__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pft-review-dialog__img {
+  display: block;
+  max-width: min(860px, 90vw);
+  max-height: 78vh;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #111111;
+}
+
+.pft-review-dialog__close {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--color-white);
+  background: rgba(18, 18, 18, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.pft-review-dialog__close:hover {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.pft-review-dialog__nav {
+  position: absolute;
+  top: 44%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--color-white);
+  background: rgba(18, 18, 18, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.pft-review-dialog__nav:hover {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.pft-review-dialog__nav--prev {
+  left: 12px;
+}
+
+.pft-review-dialog__nav--next {
+  right: 12px;
+}
+
+.pft-review-dialog__caption {
+  font-size: 13px;
+  color: var(--pft-text-soft);
+}
+
+.pft-reviews__more {
+  margin-top: 16px;
+}
+
+/* O botão secundário do index.css é claro; no fundo preto ele vira contornado */
+.pft-page .pft-reviews__more {
+  color: var(--color-white);
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.pft-page .pft-reviews__more:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--color-white);
+}
+
+
+/* --------------------------------------------------------------------------
+   9. CONTATO, SITE E REDES SOCIAIS
+   -------------------------------------------------------------------------- */
+
+.pft-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.pft-contact-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  color: var(--color-white);
+  text-decoration: none;
+  border: 1px solid var(--pft-line);
+  border-radius: 10px;
+  transition: border-color 0.2s ease;
+}
+
+.pft-contact-link:hover {
+  border-color: var(--color-primary);
+}
+
+.pft-contact-link > span {
+  min-width: 0;
+}
+
+.pft-contact-link .pft-icon {
+  color: var(--color-primary);
+}
+
+.pft-contact-link__label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pft-text-soft);
+}
+
+.pft-contact-link__value {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+
+/* --------------------------------------------------------------------------
+   10. MENSAGENS (ERRO), VAZIO E CARREGAMENTO
+   -------------------------------------------------------------------------- */
+
+.pft-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 24px;
+  text-align: center;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 14px;
+}
+
+.pft-message__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 50%;
+}
+
+.pft-message h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.pft-message p {
+  max-width: 44ch;
+  line-height: 1.55;
+  color: var(--pft-text-soft);
+}
+
+.pft-message__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Aviso de "nada aqui ainda" */
+.pft-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(1120px, 100% - 48px);
+  margin: 0 auto;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--pft-text-soft);
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+}
+
+/* Blocos animados enquanto os dados carregam */
+.pft-skeleton-area {
+  display: grid;
+  gap: 24px;
+  padding: 72px 0;
+}
+
+.pft-skeleton {
+  background: linear-gradient(90deg, #1a1a1a 25%, #262626 50%, #1a1a1a 75%);
+  background-size: 200% 100%;
+  border-radius: 6px;
+  animation: pft-shimmer 1.4s ease-in-out infinite;
+}
+
+.pft-skeleton--text {
+  height: 64px;
+}
+
+.pft-skeleton--photo {
+  height: 320px;
+}
+
+@keyframes pft-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   11. TELAS PEQUENAS E MOVIMENTO REDUZIDO
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  /* Título e texto, um embaixo do outro */
+  .pft-about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pft-reviews-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  /* Cada documento: título e descrição em cima, "Abrir" embaixo */
+  .pft-document {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pft-text-link {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .pft-hero {
+    padding: 28px 0 32px;
+  }
+
+  .pft-avatar {
+    width: 88px;
+    height: 88px;
+  }
+
+  .pft-avatar--initials {
+    font-size: 30px;
+  }
+
+  .pft-hero__inner {
+    min-height: 88px;
+  }
+
+  /* O botão do WhatsApp desce para a linha de baixo, em largura total */
+  .pft-cta {
+    justify-content: center;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .pft-badges {
+    gap: 16px 20px;
+    margin-top: 28px;
+  }
+
+  .pft-section {
+    padding-top: 56px;
+  }
+
+  .pft-carousel {
+    --slide-width: calc(100cqw - 64px); /* sobra um pedaço das fotos vizinhas */
+    --edge-fade: 28px; /* esmaecido menor, para não atingir a foto do centro */
+  }
+
+  .pft-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Mural: dois quadros por linha */
+  .pft-mural {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .pft-rating-summary__number {
+    font-size: 52px;
+  }
+}
+
+/* Quem pediu menos animação no sistema não vê o deslize, o brilho nem o fade */
+@media (prefers-reduced-motion: reduce) {
+  .pft-skeleton {
+    animation: none;
+  }
+
+  .pft-page * {
+    transition: none !important;
+  }
+}

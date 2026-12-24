@@ -1,0 +1,240 @@
+/* ======================================================================
+   EVENTS FILTER — search bar + dynamic filters
+   ====================================================================== */
+
+.events-filter {
+  background-color: var(--color-white);
+  border-radius: 20px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.04);
+  padding: 22px 24px;
+  position: relative;
+  z-index: 5;
+}
+
+/* --- SEARCH ROW --- */
+.filter-search-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-search-input,
+.filter-location-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 0 16px;
+  height: 50px;
+  background-color: var(--color-white);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.filter-search-input {
+  flex: 2;
+}
+
+.filter-location-input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.filter-search-input:focus-within,
+.filter-location-input:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.12);
+}
+
+.filter-search-icon {
+  color: #94a3b8;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.filter-search-input input,
+.filter-location-input input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: var(--color-dark);
+  background: transparent;
+  height: 100%;
+}
+
+.filter-search-input input::placeholder,
+.filter-location-input input::placeholder {
+  color: #94a3b8;
+  opacity: 0.75;
+}
+
+.filter-search-clear {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 50%;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.filter-search-clear:hover {
+  background-color: var(--color-gray-light);
+  color: var(--color-dark);
+}
+
+/* --- CHIPS / DROPDOWNS ROW --- */
+.filter-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* --- GENERIC DROPDOWN --- */
+.filter-dropdown {
+  position: relative;
+}
+
+.filter-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--color-gray-light);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-dark);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.filter-dropdown-trigger:hover {
+  background-color: #e9ecf1;
+}
+
+.filter-dropdown-trigger.active {
+  background-color: rgba(255, 107, 53, 0.1);
+  color: var(--color-primary-hover);
+  border-color: rgba(255, 107, 53, 0.25);
+}
+
+.filter-dropdown-chevron {
+  font-size: 10px;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.filter-dropdown-chevron.open {
+  transform: rotate(180deg);
+}
+
+.filter-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 200px;
+  background-color: var(--color-white);
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.08);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top left;
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s;
+  z-index: 20;
+}
+
+.filter-dropdown-menu.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.filter-dropdown-item {
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--color-dark);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-dropdown-item:hover {
+  background-color: var(--color-gray-light);
+}
+
+.filter-dropdown-item.selected {
+  background-color: rgba(255, 107, 53, 0.1);
+  color: var(--color-primary-hover);
+  font-weight: 700;
+}
+
+/* --- CLEAR FILTERS / COUNTER --- */
+.filter-clear-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-gray);
+  cursor: pointer;
+  padding: 9px 10px;
+  border-radius: 10px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.filter-clear-all:hover {
+  background-color: var(--color-gray-light);
+  color: var(--color-dark);
+}
+
+.filter-total-results {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--color-gray);
+  white-space: nowrap;
+}
+
+/* --- RESPONSIVENESS --- */
+@media (max-width: 768px) {
+  .filter-search-row {
+    flex-direction: column;
+  }
+
+  .filter-location-input {
+    min-width: 0;
+  }
+
+  .filter-total-results {
+    margin-left: 0;
+    width: 100%;
+    order: 10;
+  }
+}
+
+@media (max-width: 480px) {
+  .events-filter {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .filter-chips-row {
+    gap: 8px;
+  }
+}

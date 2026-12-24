@@ -1,0 +1,1021 @@
+/* ======================================================================
+   CADASTRO — Estilo alinhado ao design system global (index.css)
+   Mantém: --color-primary, --color-primary-hover, --color-dark,
+           --color-white, --color-gray, --color-gray-light, --font-main
+   ====================================================================== */
+
+/* --- CONFIGURAÇÕES BASE DO WRAPPER --- */
+.register-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--color-gray-light);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 107, 53, 0.07), transparent 38%),
+    radial-gradient(circle at 88% 82%, rgba(255, 107, 53, 0.06), transparent 42%);
+  padding: 40px 20px;
+}
+
+/* --- CARD DE CADASTRO DINÂMICO ---
+   Ele se adapta ao tamanho de acordo com a etapa ativa */
+.register-card {
+  background-color: var(--color-white);
+  width: 100%;
+  border-radius: 28px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.03);
+  padding: 40px;
+  transition: max-width 0.55s cubic-bezier(0.25, 1, 0.5, 1),
+              padding 0.4s ease,
+              box-shadow 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Fio superior sutil que reforça a identidade da marca sem competir com o conteúdo */
+.register-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.register-card:hover::before {
+  opacity: 0.6;
+}
+
+/* When on step 1 (Selection), the card expands */
+.register-card.step-1,
+.register-card.etapa-1 {
+  max-width: 1240px;
+}
+
+/* When on form steps, it reduces to compact size */
+.register-card.step-2,
+.register-card.etapa-2,
+.register-card.step-3,
+.register-card.etapa-3 {
+  max-width: 520px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.05);
+}
+
+/* --- HEADER DO CARD --- */
+.register-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.btn-back {
+  background: none;
+  border: none;
+  color: var(--color-dark);
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 6px 4px;
+  border-radius: 8px;
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-back:hover {
+  opacity: 0.85;
+  background-color: var(--color-gray-light);
+  transform: translateX(-2px);
+}
+
+.btn-back:active {
+  transform: translateX(-2px) scale(0.96);
+}
+
+.icon-back {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-back:hover .icon-back {
+  transform: translateX(-3px);
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-dark);
+  letter-spacing: 1.5px;
+  position: relative;
+}
+
+.brand-name::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 100%;
+  height: 2px;
+  background-color: var(--color-primary);
+  transform: scaleX(0.35);
+  transform-origin: right;
+  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.register-card:hover .brand-name::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* --- INDICADOR DE ETAPAS (BARRA DE PROGRESSO COM ÍCONES) --- */
+.progress-tracker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 320px;
+  margin: 0 auto 35px;
+}
+
+/* Cada etapa: círculo + legenda, empilhados verticalmente */
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.progress-step-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-white);
+  border: 2px solid #cbd5e1;
+  color: #94a3b8;
+  font-size: 16px;
+  transition: border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.4s ease,
+              transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.progress-step-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.2px;
+  transition: color 0.4s ease;
+}
+
+/* Etapa atual: destacada em laranja, levemente maior, com glow */
+.progress-step.active .progress-step-circle {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background-color: var(--color-white);
+  box-shadow: 0 0 0 5px rgba(255, 107, 53, 0.14);
+  transform: scale(1.08);
+}
+
+.progress-step.active .progress-step-label {
+  color: var(--color-primary);
+}
+
+/* Etapa concluída: preenchida com a cor primária e ícone de confirmação */
+.progress-step.done .progress-step-circle {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.progress-step.done .progress-step-label {
+  color: var(--color-dark);
+}
+
+.progress-step-icon,
+.progress-step-check {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Pequeno "pop" no ícone de check ao concluir a etapa */
+.progress-step.done .progress-step-check {
+  animation: checkPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes checkPop {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Linha conectora entre duas etapas — cinza por padrão, preenche em laranja
+   da esquerda para a direita conforme o usuário avança */
+.progress-connector {
+  flex: 1;
+  height: 3px;
+  min-width: 40px;
+  margin: 0 4px;
+  margin-bottom: 22px; /* alinha verticalmente com o centro dos círculos */
+  background-color: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-connector-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background-color: var(--color-primary);
+  border-radius: 999px;
+  transition: width 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.progress-connector.filled .progress-connector-fill {
+  width: 100%;
+}
+
+/* --- ANIMAÇÃO DE TRANSIÇÃO SUAVE ENTRE ETAPAS --- */
+.step-container {
+  width: 100%;
+}
+
+.fade-in {
+  animation: smoothFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes smoothFade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- TEXTOS INTRODUTÓRIOS --- */
+.register-card-intro {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.register-card-intro h2 {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--color-dark);
+  margin-bottom: 10px;
+  letter-spacing: -0.3px;
+}
+
+.register-card-intro p {
+  font-size: 14px;
+  color: var(--color-gray);
+  line-height: 1.6;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* --- GRID DOS PERFIS (ETAPA 1) --- */
+.cards-grid {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+.type-card {
+  background-color: var(--color-white);
+  flex: 1;
+  max-width: 380px;
+  border-radius: 24px;
+  border: 1px solid #e2e8f0;
+  padding: 35px 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+              border-color 0.3s ease,
+              box-shadow 0.4s ease;
+  position: relative;
+  opacity: 0;
+  animation: cardEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Stagger: cada card entra com um pequeno atraso, criando uma sequência elegante
+   em vez de um "pop" simultâneo */
+.cards-grid .type-card:nth-child(1) { animation-delay: 0.05s; }
+.cards-grid .type-card:nth-child(2) { animation-delay: 0.15s; }
+.cards-grid .type-card:nth-child(3) { animation-delay: 0.25s; }
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.type-card:hover {
+  transform: translateY(-8px);
+  border-color: #cbd5e1;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.06);
+}
+
+.type-card:active {
+  transform: translateY(-4px) scale(0.99);
+}
+
+/* Camada de brilho sutil que segue o hover, sem ser exagerada */
+.type-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 107, 53, 0.06), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.type-card:hover::after {
+  opacity: 1;
+}
+
+.card-header-icon {
+  font-size: 26px;
+  color: #94a3b8;
+  margin-bottom: 15px;
+  transition: color 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.type-card:hover .card-header-icon {
+  transform: scale(1.12) rotate(-4deg);
+}
+
+/* --- AJUSTE DAS IMAGENS GRANDES E VISÍVEIS --- */
+.card-image-wrapper {
+  width: 100%;
+  height: 280px; /* Mantém a proporção enorme solicitada */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 25px;
+  overflow: hidden;
+}
+
+.card-image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.type-card:hover .card-image-wrapper img {
+  transform: scale(1.045);
+}
+
+.card-content h3 {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+  margin-bottom: 12px;
+  color: var(--color-dark);
+  transition: color 0.35s ease;
+}
+
+.type-card:hover .card-content h3 {
+  color: var(--color-primary-hover);
+}
+
+.card-featured:hover .card-content h3 {
+  color: var(--color-primary);
+}
+
+.card-content p {
+  font-size: 14px;
+  color: var(--color-gray);
+  line-height: 1.5;
+  margin-bottom: 30px;
+}
+
+.btn-select-type {
+  width: 100%;
+  margin-top: auto;
+  background-color: #f1f5f9;
+  color: var(--color-dark);
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  font-size: 15px;
+  font-weight: 700;
+  pointer-events: none; /* Deixa o clique passar para o Card */
+  transition: background-color 0.3s ease, color 0.3s ease, letter-spacing 0.3s ease;
+}
+
+.type-card:hover .btn-select-type {
+  background-color: #e2e8f0;
+  letter-spacing: 0.2px;
+}
+
+/* --- DESTAQUE DO CARD POPULAR (ARTISTA) --- */
+.type-card.card-featured {
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 20px 40px rgba(255, 107, 53, 0.1);
+  transform: scale(1.02);
+}
+
+.type-card.card-featured:hover {
+  transform: scale(1.045) translateY(-6px);
+  box-shadow: 0 24px 48px rgba(255, 107, 53, 0.16);
+}
+
+.type-card.card-featured:active {
+  transform: scale(1.02) translateY(-2px);
+}
+
+/* Etiqueta de destaque — comunica que este perfil é o mais procurado.
+   Fica ancorada no canto superior do card, parcialmente fora dele.
+   Usamos opacity + transform (propriedades animáveis) em vez de depender
+   só do "content" do ::before, que aparece/desaparece de forma abrupta. */
+.card-featured {
+  overflow: visible;
+}
+
+.card-featured::before {
+  content: 'Mais procurado';
+  position: absolute;
+  top: -14px;
+  right: 24px;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(255, 107, 53, 0.25);
+  transform: scale(1) translateY(0);
+  transform-origin: bottom center;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.35s ease;
+  z-index: 2;
+}
+
+/* No hover do card, a etiqueta ganha um leve "respiro" em vez de ficar estática,
+   acompanhando a elevação do card sem nascer/morrer de repente */
+.card-featured:hover::before {
+  transform: scale(1.06) translateY(-3px);
+  box-shadow: 0 9px 18px rgba(255, 107, 53, 0.32);
+}
+
+.featured-icon {
+  color: var(--color-primary);
+}
+
+.card-featured .btn-select-type {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.card-featured:hover .btn-select-type {
+  background-color: var(--color-primary-hover);
+}
+
+/* --- FORMULÁRIOS (ETAPAS 2 E 3) --- */
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.input-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  animation: fieldEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Stagger sutil nos campos do formulário, reforçando a sensação de fluxo guiado */
+.register-form .input-block:nth-child(1) { animation-delay: 0.05s; }
+.register-form .input-block:nth-child(2) { animation-delay: 0.1s; }
+.register-form .input-block:nth-child(3) { animation-delay: 0.15s; }
+.register-form .input-block:nth-child(4) { animation-delay: 0.2s; }
+.register-form .input-block:nth-child(5) { animation-delay: 0.25s; }
+.register-form .input-block:nth-child(6) { animation-delay: 0.3s; }
+
+@keyframes fieldEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.input-block label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-dark);
+  transition: color 0.2s ease;
+}
+
+.input-block input {
+  padding: 15px 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--color-dark);
+  background-color: var(--color-white);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+}
+
+.input-block input::placeholder {
+  color: #94a3b8;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.input-block input:hover {
+  border-color: #94a3b8;
+}
+
+.input-block input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.12);
+}
+
+.input-block input:focus::placeholder {
+  opacity: 0.35;
+}
+
+.input-block:has(input:focus) label {
+  color: var(--color-primary);
+}
+
+/* Validação visual leve, sem depender de JS extra: estado válido em campos preenchidos */
+.input-block input:not(:placeholder-shown):valid {
+  border-color: #94a3b8;
+}
+
+.input-block input:not(:placeholder-shown):invalid {
+  border-color: #f1a896;
+}
+
+/* BOTÃO DE SUBMIT / CONTINUAR */
+.btn-submit-form {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border: none;
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  align-self: center;
+  min-width: 160px;
+  margin-top: 15px;
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.25s ease, transform 0.15s ease, box-shadow 0.3s ease;
+  box-shadow: 0 8px 20px rgba(255, 107, 53, 0.18);
+}
+
+.btn-submit-form:hover {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 10px 24px rgba(255, 107, 53, 0.26);
+}
+
+.btn-submit-form:active {
+  transform: scale(0.97);
+}
+
+/* Onda de clique (ripple) sutil, sem dependências externas */
+.btn-submit-form::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+.btn-submit-form:active::after {
+  transform: scale(1);
+  opacity: 1;
+  transition: transform 0s, opacity 0s;
+}
+
+.btn-submit-form:focus-visible {
+  outline: 2px solid var(--color-primary-hover);
+  outline-offset: 3px;
+}
+
+/* --- LINKS INFERIORES DE RODAPÉ --- */
+.register-card-links {
+  margin-top: 35px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--color-gray);
+}
+
+.link-highlight {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 600;
+  position: relative;
+}
+
+.link-highlight::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.link-highlight:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* --- ACESSIBILIDADE: FOCO VISÍVEL EM NAVEGAÇÃO POR TECLADO --- */
+.type-card:focus-visible,
+.btn-back:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* ======================================================================
+   CADASTRO COMPACTO E FRAGMENTADO — DESIGN PREMIUM
+   ====================================================================== */
+
+.register-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--color-gray-light);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 107, 53, 0.05), transparent 38%),
+    radial-gradient(circle at 88% 82%, rgba(255, 107, 53, 0.05), transparent 42%);
+  padding: 40px 20px;
+}
+
+.register-card {
+  background-color: var(--color-white);
+  width: 100%;
+  border-radius: 28px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.02);
+  padding: 40px;
+  transition: max-width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+/* Unified size controlled strictly by focused steps */
+.register-card.step-1 { max-width: 1200px; }
+.register-card.step-2,
+.register-card.step-3,
+.register-card.step-4:not(.user-artist) { max-width: 540px; }
+.register-card.step-4.user-artist,
+.register-card.step-5 { max-width: 680px; }
+
+/* PROGRESS TRACKER DINÂMICO */
+.progress-tracker { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 480px; margin: 0 auto 35px; }
+.progress-step { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.progress-step-circle { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-color: var(--color-white); border: 2px solid #e2e8f0; color: #94a3b8; font-size: 13px; transition: all 0.3s ease; }
+.progress-step-label { font-size: 11px; font-weight: 700; color: #94a3b8; }
+.progress-step.active .progress-step-circle { border-color: var(--color-primary); color: var(--color-primary); box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.12); }
+.progress-step.active .progress-step-label { color: var(--color-primary); }
+.progress-step.done .progress-step-circle { border-color: var(--color-primary); background-color: var(--color-primary); color: var(--color-white); }
+.progress-connector { flex: 1; height: 2px; margin-bottom: 17px; background-color: #f1f5f9; position: relative; }
+.progress-connector-fill { position: absolute; inset: 0; width: 0%; background-color: var(--color-primary); transition: width 0.4s ease; }
+.progress-connector.filled .progress-connector-fill { width: 100%; }
+
+/* INPUTS BASE */
+.register-form { display: flex; flex-direction: column; gap: 18px; }
+.input-row { display: flex; gap: 16px; }
+.input-row .input-block { flex: 1; }
+.input-block { display: flex; flex-direction: column; gap: 6px; }
+.input-block label { font-size: 13px; font-weight: 700; color: var(--color-dark); }
+.input-block input, .input-block textarea { padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background-color: var(--color-white); transition: all 0.2s ease; }
+.input-block input:focus, .input-block textarea:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1); }
+.input-readonly { background-color: #f8fafc !important; color: #64748b !important; border-color: #e2e8f0 !important; cursor: not-allowed; }
+
+.input-link{
+  display: grid;
+  grid-template-columns: 80% 20%;
+}
+.input-link input{
+  margin-right: 10px
+}
+
+/* CHIPS (BALÕES SELECIONÁVEIS DE ATUAÇÃO) */
+.chips-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.chip { background-color: #f8fafc; color: #475569; border: 1px solid #e2e8f0; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+.chip:hover { background-color: #f1f5f9; border-color: #cbd5e1; color: var(--color-dark); }
+.chip.selected { background-color: var(--color-primary); color: var(--color-white); border-color: var(--color-primary); box-shadow: 0 4px 10px rgba(255, 107, 53, 0.2); }
+
+/* INSTAGRAM / REDES SOCIAIS ESTILIZADAS */
+.social-inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 4px 0; }
+.social-input-wrapper { position: relative; display: flex; align-items: center; }
+.social-input-wrapper input { width: 100%; padding: 12px 14px 12px 40px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; transition: all 0.2s ease; }
+.social-media-icon { position: absolute; left: 14px; font-size: 16px; color: #94a3b8; }
+.social-input-wrapper input:focus { border-color: var(--color-primary); outline: none; }
+.social-input-wrapper input:focus + .social-media-icon.insta { color: #e1306c; }
+
+/* FILE UPLOADER PREMIUM (DROPZONES) */
+.premium-file-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 5px 0; }
+.file-dropzone { background-color: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 14px; padding: 20px 15px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; transition: all 0.25s ease; position: relative; }
+.file-dropzone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.file-dropzone:hover { background-color: #f1f5f9; border-color: var(--color-primary); }
+.dropzone-icon { font-size: 22px; color: #64748b; margin-bottom: 8px; transition: transform 0.2s ease; }
+.file-dropzone:hover .dropzone-icon { color: var(--color-primary); transform: translateY(-2px); }
+.dropzone-title { font-size: 13px; font-weight: 700; color: var(--color-dark); margin-bottom: 2px; }
+.dropzone-sub { font-size: 11px; color: #64748b; }
+
+/* PAINEL DE INFORMAÇÕES PROFISSIONAIS */
+.professional-card-panel { background-color: #fafafa; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-top: 10px; }
+.professional-card-panel h4 { font-size: 14px; font-weight: 800; color: var(--color-dark); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+/* CHECKBOXES EM FORMATO DE TILES SELECIONÁVEIS */
+.modern-switch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modern-switch-tile { display: flex; align-items: flex-start; gap: 12px; background-color: var(--color-white); border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: all 0.2s ease; }
+.modern-switch-tile input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--color-primary); margin-top: 2px; }
+.modern-switch-tile:hover { border-color: #cbd5e1; background-color: #fbfbfb; }
+.modern-switch-tile:has(input:checked) { border-color: var(--color-primary); background-color: rgba(255, 107, 53, 0.03); }
+.tile-content { display: flex; flex-direction: column; }
+.tile-title { font-size: 13px; font-weight: 700; color: var(--color-dark); }
+.tile-desc { font-size: 11px; color: #64748b; margin-top: 1px; }
+
+/* CURRENCY INPUT */
+.fee-block,
+.cache-block { margin-top: 16px; }
+.currency-input-wrapper { display: flex; align-items: center; position: relative; max-width: 200px; }
+.currency-symbol { position: absolute; left: 14px; font-size: 14px; font-weight: 700; color: #64748b; }
+.currency-input-wrapper input { padding-left: 38px !important; font-weight: 700; color: var(--color-dark); }
+
+/* SUBMIT BUTTON EFFECTS */
+.consent-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-top: 6px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background-color: #fafafa;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-gray);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.consent-box:hover {
+  border-color: #cbd5e1;
+}
+
+.consent-box:has(input:checked) {
+  border-color: var(--color-primary);
+  background-color: rgba(255, 107, 53, 0.05);
+}
+
+.consent-box input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.consent-box a {
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.consent-box a:hover {
+  color: var(--color-primary-hover);
+}
+
+.consent-box strong {
+  color: var(--color-dark);
+}
+
+.field-public-warning {
+  margin: -4px 0 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 3px solid var(--color-primary);
+  background-color: rgba(255, 107, 53, 0.06);
+  color: var(--color-gray);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.field-public-warning strong {
+  color: var(--color-dark);
+}
+
+.btn-submit-form { background-color: var(--color-primary); color: var(--color-white); border: none; border-radius: 10px; padding: 14px 28px; font-size: 15px; font-weight: 700; cursor: pointer; align-self: center; margin-top: 10px; transition: all 0.2s ease; box-shadow: 0 6px 16px rgba(255, 107, 53, 0.15); }
+.btn-submit-form:hover { background-color: var(--color-primary-hover); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(255, 107, 53, 0.22); }
+
+/* HEADER & CARDS REUTILIZADOS */
+.register-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+.btn-back { background: none; border: none; color: var(--color-dark); font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.cards-grid { display: flex; justify-content: center; gap: 24px; margin-top: 20px; }
+.type-card { background-color: var(--color-white); flex: 1; max-width: 365px; border-radius: 20px; border: 1px solid #e2e8f0; padding: 25px; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1); }
+.type-card:hover { transform: translateY(-5px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.05); }
+.card-image-wrapper { width: 100%; height: 220px; margin-bottom: 15px; }
+.card-image-wrapper img { width: 100%; height: 100%; object-fit: contain; }
+.btn-select-type { width: 100%; margin-top: auto; background-color: #f1f5f9; border: none; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 700; }
+.card-featured { border: 2px solid var(--color-primary); position: relative; }
+
+.fade-in { animation: smoothFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes smoothFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* RESPONSIVIDADE ADAPTATIVA */
+@media (max-width: 950px) {
+  .cards-grid { flex-direction: column; align-items: center; }
+  .type-card { max-width: 100%; width: 100%; }
+  .register-card.step-1 { max-width: 500px; }
+}
+@media (max-width: 600px) {
+  .modern-switch-grid { grid-template-columns: 1fr; }
+  .input-row { flex-direction: column; gap: 14px; }
+  .register-card { padding: 30px 20px; }
+}
+
+/* ======================================================================
+   ATUALIZAÇÕES PARA O MAPA DO VENUE (ADICIONAR AO SEU CSS)
+   ====================================================================== */
+
+/* Grid layout que divide Endereço à esquerda e Mapa à direita (se houver espaço) */
+.form-grid-layout { 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+  gap: 30px; 
+  align-items: start;
+}
+
+.form-section-half {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Área do Mapa do Leaflet */
+.register-map-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 280px;
+}
+
+.map-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-dark);
+}
+
+.leaflet-map-container {
+  width: 100%;
+  height: 350px !important; /* Altura fixa é CRUCIAL para o Leaflet não ficar branco */
+  min-height: 350px !important;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  z-index: 1;
+  position: relative;
+  background-color: #f0f0f0; /* Cor de fundo para debug visual */
+}
+
+/* Responsividade do grid do mapa */
+@media (max-width: 800px) {
+  .form-grid-layout {
+    grid-template-columns: 1fr;
+  }
+  .register-map-wrapper {
+    height: 300px;
+  }
+}
+
+/* --- MEDIA QUERIES (RESPONSIVIDADE) --- */
+@media (max-width: 950px) {
+  .cards-grid {
+    flex-direction: column;
+    align-items: center;
+  }
+  .type-card {
+    max-width: 100%;
+    width: 100%;
+  }
+  .type-card.card-featured {
+    transform: none;
+  }
+  .type-card.card-featured:hover {
+    transform: translateY(-4px);
+  }
+  .card-image-wrapper {
+    height: 230px; /* Leve redução em telas pequenas */
+  }
+}
+
+@media (max-width: 480px) {
+  .register-card {
+    padding: 25px 20px;
+    border-radius: 20px;
+  }
+  .register-card-intro h2 {
+    font-size: 24px;
+  }
+  .progress-tracker {
+    max-width: 260px;
+  }
+  .progress-step-circle {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+  .progress-step-label {
+    font-size: 11px;
+  }
+  .progress-connector {
+    min-width: 24px;
+    margin-bottom: 19px;
+  }
+}
+
+/* --- ANIMAÇÃO DO SPINNER --- */
+
+/* Quando o botão estiver em estado de loading */
+.btn-submit-form.loading {
+  background-color: var(--color-primary-hover, #d95620); /* Mantém uma cor de feedback */
+  cursor: not-allowed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* O elemento do círculo giratório */
+.btn-submit-form .spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid rgba(255, 255, 255, 0.3); /* Linha de fundo clarinha */
+  border-top-color: #ffffff; /* A ponta que vai girar em destaque */
+  border-radius: 50%; /* Transforma o quadrado em círculo */
+  animation: spin 0.8s linear infinite; /* Roda infinitamente */
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+/* --- RESPEITO À PREFERÊNCIA DE MOVIMENTO REDUZIDO --- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

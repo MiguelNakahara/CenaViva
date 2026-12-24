@@ -1,0 +1,887 @@
+/* ==========================================================================
+   EstablishmentDetails — página de detalhes do estabelecimento
+
+   Usa as variáveis do index.css (cores, fonte) e os botões globais (.btn, .btn-app).
+   Todas as classes desta página começam com "det-" para não misturar com outras.
+
+   ÍNDICE
+   1. Base e cores de status
+   2. Cabeçalho (faixa preta)
+   3. Layout em duas colunas
+   4. Galeria de fotos
+   5. Painéis de informação e destaque de evento
+   6. Mensagens (erro) e carregamento
+   7. Telas pequenas e movimento reduzido
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. BASE E CORES DE STATUS
+   -------------------------------------------------------------------------- */
+
+.det-page {
+  --det-line: #e5e5e5;
+  --det-line-strong: #d4d4d4;
+
+  --tone-fg: #475569;
+  --tone-bg: #f1f5f9;
+  --tone-line: #94a3b8;
+
+  font-family: var(--font-main);
+  color: var(--color-dark);
+}
+
+.div-edit {
+  display: flex;
+  margin-top: 5%;
+  justify-content: center;
+  align-items: center;
+}
+
+.det-page [data-tone="approved"] {
+  --tone-fg: #166534;
+  --tone-bg: #dcfce7;
+  --tone-line: #22c55e;
+}
+
+.det-page [data-tone="pending"] {
+  --tone-fg: #92400e;
+  --tone-bg: #fef3c7;
+  --tone-line: #f59e0b;
+}
+
+.det-page [data-tone="rejected"] {
+  --tone-fg: #b91c1c;
+  --tone-bg: #fee2e2;
+  --tone-line: #ef4444;
+}
+
+.det-page button {
+  font-family: inherit;
+}
+
+.det-page a:focus-visible,
+.det-page button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.det-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.det-container {
+  width: min(1120px, 100% - 48px);
+  margin-inline: auto;
+}
+
+.det-muted {
+  color: var(--color-gray);
+}
+
+
+/* --------------------------------------------------------------------------
+   2. CABEÇALHO (FAIXA PRETA)
+   -------------------------------------------------------------------------- */
+
+.det-hero {
+  padding: 32px 0 40px;
+  color: var(--color-white);
+  background: var(--color-dark);
+  border-bottom: 4px solid var(--color-primary);
+}
+
+.det-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.det-back:hover {
+  color: var(--color-white);
+}
+
+.det-back .det-icon {
+  color: var(--color-primary);
+}
+
+.det-hero__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.det-hero h1 {
+  min-width: 0;
+  font-size: clamp(28px, 4.5vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.det-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--tone-fg);
+  background: var(--tone-bg);
+  border-radius: 999px;
+}
+
+.det-icon {
+  flex: none;
+}
+
+
+/* --------------------------------------------------------------------------
+   3. LAYOUT EM DUAS COLUNAS
+   -------------------------------------------------------------------------- */
+
+.det-content {
+  padding: 32px 0 72px;
+  background: var(--color-gray-light);
+}
+
+.det-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.det-main {
+  display: grid;
+  gap: 20px;
+}
+
+.det-aside {
+  display: grid;
+  gap: 20px;
+}
+
+
+/* --------------------------------------------------------------------------
+   4. GALERIA DE FOTOS
+   -------------------------------------------------------------------------- */
+
+.det-gallery {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-dark);
+  border-radius: 14px;
+}
+
+.det-gallery img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.det-layout[data-tone="inactive"] .det-gallery img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.det-gallery--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.det-gallery__arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--color-white);
+  background: rgba(18, 18, 18, 0.7);
+  border: 0;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.det-gallery__arrow:hover {
+  background: rgba(18, 18, 18, 0.92);
+}
+
+.det-gallery__arrow--previous {
+  left: 16px;
+}
+
+.det-gallery__arrow--next {
+  right: 16px;
+}
+
+.det-gallery__count {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-white);
+  background: rgba(18, 18, 18, 0.75);
+  border-radius: 999px;
+}
+
+.det-thumbs {
+  display: flex;
+  gap: 8px;
+  margin: 8px -4px 0;
+  padding: 4px;
+  overflow-x: auto;
+}
+
+.det-thumb {
+  flex: none;
+  width: 88px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-dark);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.det-thumb:hover {
+  opacity: 1;
+}
+
+.det-thumb--active {
+  border-color: var(--color-primary);
+  opacity: 1;
+}
+
+.det-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+/* --------------------------------------------------------------------------
+   5. PAINÉIS DE INFORMAÇÃO E DESTAQUE DE EVENTO
+   -------------------------------------------------------------------------- */
+
+.det-panel {
+  padding: 24px 28px;
+  background: var(--color-white);
+  border: 1px solid var(--det-line);
+  border-radius: 14px;
+}
+
+.det-panel h2 {
+  margin-bottom: 16px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Card em destaque: Marcar um Evento */
+.det-panel--event-cta {
+  color: var(--color-white);
+  background: var(--color-dark);
+  border: 1px solid rgba(255, 107, 53, 0.45);
+  border-top: 4px solid var(--color-primary);
+}
+
+.det-event-cta__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+}
+
+.det-panel--event-cta h2 {
+  margin-bottom: 8px;
+  color: var(--color-white);
+}
+
+.det-panel--event-cta p {
+  margin-bottom: 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.det-event-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  text-align: center;
+}
+
+.det-panel--status {
+  border-left: 4px solid var(--tone-line);
+}
+
+.det-panel--status p {
+  line-height: 1.55;
+}
+
+.det-updated {
+  margin-top: 16px;
+  padding-top: 16px;
+  font-size: 13px;
+  color: var(--color-gray);
+  border-top: 1px solid var(--det-line);
+}
+
+.det-info {
+  display: grid;
+  gap: 20px;
+}
+
+.det-info dt {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-gray);
+}
+
+.det-info dd {
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.det-address-line {
+  display: block;
+}
+
+.det-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-dark);
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
+}
+
+.det-link:hover {
+  color: var(--color-primary-hover);
+}
+
+.det-tags,
+.det-chips,
+.det-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.det-tag {
+  padding: 4px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(255, 107, 53, 0.12);
+  border-radius: 999px;
+}
+
+.det-chip {
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #262626;
+  border: 1px solid var(--det-line-strong);
+  border-radius: 999px;
+}
+
+.det-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-dark);
+  text-decoration: none;
+  background: var(--color-white);
+  border: 1px solid var(--det-line-strong);
+  border-radius: 8px;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.det-social a:hover {
+  color: var(--color-primary-hover);
+  border-color: var(--color-primary);
+}
+
+.det-description {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #333333;
+  white-space: pre-line;
+}
+
+.det-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.det-contact-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #fbfbfb;
+  border: 1px solid var(--det-line);
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+}
+
+.det-contact-card--interactive:hover {
+  background: #ffffff;
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.det-contact-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(255, 107, 53, 0.1);
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.det-contact-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.det-contact-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-gray);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.det-contact-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* --------------------------------------------------------------------------
+   6. MENSAGENS (ERRO) E CARREGAMENTO
+   -------------------------------------------------------------------------- */
+
+.det-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 24px;
+  text-align: center;
+  background: var(--color-white);
+  border: 1px dashed #cfcfcf;
+  border-radius: 14px;
+}
+
+.det-message__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 50%;
+}
+
+.det-message h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.det-message p {
+  max-width: 44ch;
+  line-height: 1.55;
+  color: var(--color-gray);
+}
+
+.det-message__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.det-skeleton {
+  background: linear-gradient(90deg, #ececec 25%, #f6f6f6 50%, #ececec 75%);
+  background-size: 200% 100%;
+  border-radius: 14px;
+  animation: det-shimmer 1.4s ease-in-out infinite;
+}
+
+.det-skeleton--photo {
+  aspect-ratio: 16 / 9;
+}
+
+.det-skeleton--panel {
+  height: 160px;
+}
+
+.det-skeleton--side {
+  height: 180px;
+}
+
+@keyframes det-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   7. TELAS PEQUENAS E MOVIMENTO REDUZIDO
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .det-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .det-hero {
+    padding: 24px 0 32px;
+  }
+
+  .det-panel {
+    padding: 20px;
+  }
+
+  .det-thumb {
+    width: 72px;
+    height: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .det-skeleton {
+    animation: none;
+  }
+
+  .det-page * {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Seções de eventos (reutiliza Carousel.css e EventCard.css)
+   ========================================================================== */
+
+.det-events-panel {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.det-events-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+
+.det-events-panel__head h2 {
+  margin-bottom: 4px;
+}
+
+.det-events-panel__desc {
+  font-size: 14px;
+  color: var(--color-gray);
+}
+
+.det-events-count {
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-dark);
+  background: var(--color-gray-light);
+  border: 1px solid var(--det-line);
+  border-radius: 999px;
+}
+
+.det-events-empty {
+  padding: 16px 0;
+  text-align: center;
+}
+
+/* Mantém as setas sempre nas extremidades do painel, independente da qtd. de cards */
+.det-events-panel .carousel {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.det-events-panel .carousel-track {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 12px;
+  padding: 28px 10px 34px;
+  margin: -28px -10px -34px;
+}
+
+.det-events-panel .carousel-arrow {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.det-events-panel .carousel-arrow-left {
+  margin-right: 10px;
+}
+
+.det-events-panel .carousel-arrow-right {
+  margin-left: 10px;
+}
+
+/* Cards médios/grandes: ~2.5 cards visíveis (com metade do próximo indicando rolagem) */
+.det-event-slide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: calc((100% - 24px) / 2.4);
+  min-width: 215px;
+  transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              margin 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .det-event-slide:has(.event-card:hover) {
+    z-index: 20;
+    width: calc((100% - 24px) / 2.2);
+    margin: -8px 3px;
+  }
+
+  .det-events-panel .event-card:hover .event-card-image-wrapper {
+    height: 168px;
+  }
+
+  .det-events-panel .event-card:hover .event-card-content {
+    padding: 16px 18px 18px;
+  }
+
+  .det-events-panel .event-card:hover .event-card-content h3 {
+    font-size: 17px;
+  }
+}
+
+.det-event-slide .event-card {
+  flex: 0 0 auto;
+  width: 100%;
+  border-radius: 16px;
+}
+
+.det-event-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.det-event-edit-btn {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.det-event-delete-btn {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid #fca5a5;
+  background-color: transparent;
+  color: #dc2626;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.det-event-delete-btn:hover {
+  background-color: #fef2f2;
+}
+
+.det-events-panel .event-card-image-wrapper {
+  height: 156px;
+}
+
+.det-events-panel .event-card-image-placeholder {
+  font-size: 13px;
+  gap: 6px;
+}
+
+.det-events-panel .event-card-image-placeholder svg {
+  font-size: 26px;
+}
+
+.det-events-panel .event-card-content {
+  padding: 14px 16px 16px;
+  gap: 6px;
+}
+
+.det-events-panel .event-card-content h3 {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.det-events-panel .event-card-price {
+  font-size: 15px;
+}
+
+.det-events-panel .event-card-cta {
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+.det-events-panel .event-card-meta {
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.det-events-panel .event-card-meta-item {
+  font-size: 13px;
+  gap: 6px;
+}
+
+.det-events-panel .event-card-meta-item svg {
+  font-size: 12px;
+}
+
+.det-events-skeleton {
+  display: flex;
+  gap: 12px;
+  overflow: hidden;
+  padding: 0 44px;
+}
+
+.det-events-skeleton__card {
+  flex: 0 0 calc((100% - 24px) / 2.4);
+  min-width: 215px;
+  border-radius: 16px;
+}
+
+.det-events-skeleton__card .skeleton-image {
+  height: 156px;
+}
+
+.det-events-skeleton__card .skeleton-line {
+  margin: 10px 14px;
+}
+
+.det-event-card--past {
+  opacity: 0.82;
+}
+
+.det-event-card--past:hover {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .det-event-slide,
+  .det-events-skeleton__card {
+    width: calc((100% - 24px) / 2.2);
+    flex-basis: calc((100% - 24px) / 2.2);
+  }
+}
+
+@media (max-width: 640px) {
+  .det-events-panel .carousel-arrow {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    font-size: 12px;
+  }
+
+  .det-events-panel .carousel-arrow-left {
+    margin-right: 6px;
+  }
+
+  .det-events-panel .carousel-arrow-right {
+    margin-left: 6px;
+  }
+
+  .det-event-slide,
+  .det-events-skeleton__card {
+    width: calc((100% - 12px) / 1.35);
+    flex-basis: calc((100% - 12px) / 1.35);
+  }
+
+  .det-events-skeleton {
+    padding: 0 36px;
+  }
+}

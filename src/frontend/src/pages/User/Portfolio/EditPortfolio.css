@@ -1,0 +1,518 @@
+/* ==========================================================================
+   EditPortfolio — estilos complementares ao Portfolio.css
+   Reutiliza as variáveis (--pft-*) e a estrutura base do Portfolio.css.
+   ========================================================================== */
+
+.epft-page {
+  --epft-surface: rgba(255, 255, 255, 0.04);
+  --epft-surface-hover: rgba(255, 255, 255, 0.08);
+  --epft-danger: #fca5a5;
+}
+
+.epft-page input,
+.epft-page textarea {
+  font-family: inherit;
+}
+
+/* Topo e ações */
+.epft-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.epft-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pft-text-soft);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.epft-back-link:hover {
+  color: var(--color-white);
+}
+
+.epft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.epft-page .epft-btn-outline {
+  color: var(--color-white);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.epft-page .epft-btn-outline:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-white);
+}
+
+.epft-hero-field {
+  max-width: 680px;
+}
+
+.epft-hero-categories {
+  margin-top: 28px;
+}
+
+/* Inputs, textarea e rótulos de campo */
+.epft-input,
+.epft-textarea {
+  width: 100%;
+  padding: 13px 16px;
+  font-size: 15px;
+  color: var(--color-white);
+  background: var(--epft-surface);
+  border: 1px solid var(--pft-line);
+  border-radius: 8px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.epft-input::placeholder,
+.epft-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.epft-input:focus,
+.epft-textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: var(--epft-surface-hover);
+}
+
+.epft-input--hero {
+  padding: 12px 16px;
+  font-size: clamp(24px, 3.8vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.epft-textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.epft-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.epft-field__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pft-text-soft);
+}
+
+/* Chips de categorias */
+.epft-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.epft-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pft-text-soft);
+  background: var(--epft-surface);
+  border: 1px solid var(--pft-line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.epft-chip:hover {
+  color: var(--color-white);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.epft-chip--selected {
+  color: var(--color-dark);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* Caixas de seleção (true/false) */
+.epft-checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.epft-checkbox-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  background: var(--epft-surface);
+  border: 1px solid var(--pft-line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.epft-checkbox-card:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.epft-checkbox-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.epft-checkbox-card__box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  color: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.epft-checkbox-card input:checked + .epft-checkbox-card__box {
+  color: var(--color-dark);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.epft-checkbox-card:has(input:checked) {
+  border-color: var(--color-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.epft-checkbox-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.epft-checkbox-card__text strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.epft-checkbox-card__text small {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--pft-text-soft);
+}
+
+/* Upload personalizado + Preview + Botão X */
+.epft-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 20px;
+  text-align: center;
+  background: var(--epft-surface);
+  border: 1.5px dashed rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.epft-dropzone:hover {
+  border-color: var(--color-primary);
+  background: var(--epft-surface-hover);
+}
+
+.epft-dropzone--compact {
+  margin-top: 16px;
+  padding: 22px 16px;
+}
+
+.epft-dropzone__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-primary);
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+}
+
+.epft-dropzone__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.epft-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.epft-preview-grid--compact {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.epft-preview-single {
+  margin-top: 16px;
+  max-width: 260px;
+}
+
+.epft-preview {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-dark-light);
+  border: 1px solid var(--pft-line);
+  border-radius: 10px;
+}
+
+.epft-preview--media {
+  aspect-ratio: 16 / 11;
+}
+
+.epft-preview--doc {
+  min-height: 136px;
+}
+
+.epft-preview__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.epft-preview__caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 22px 10px 8px;
+  font-size: 12px;
+  color: var(--color-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+}
+
+.epft-preview__doc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 24px 14px 16px;
+  text-align: center;
+}
+
+.epft-preview__doc-icon {
+  color: var(--color-primary);
+}
+
+.epft-preview__doc-name {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.epft-preview__doc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.epft-preview__remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--color-white);
+  background: rgba(18, 18, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.epft-preview__remove:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+/* YouTube, Documentos e Contato */
+.epft-youtube-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.epft-youtube-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.epft-icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--pft-text-soft);
+  background: var(--epft-surface);
+  border: 1px solid var(--pft-line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.epft-icon-btn:hover {
+  color: var(--color-white);
+  border-color: #dc2626;
+}
+
+.epft-btn-add {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.epft-documents-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.epft-doc-block {
+  padding: 24px;
+  border: 1px solid var(--pft-line);
+  border-radius: 12px;
+}
+
+.epft-doc-block h3 {
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.epft-contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid var(--pft-line);
+  border-radius: 10px;
+}
+
+.epft-contact-field__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pft-text-soft);
+}
+
+.epft-contact-field__label .pft-icon {
+  color: var(--color-primary);
+}
+
+/* Alertas e Rodapé */
+.epft-alert {
+  margin-top: 28px;
+  padding: 16px 20px;
+  border: 1px solid;
+  border-radius: 10px;
+}
+
+.epft-alert--success {
+  color: var(--pft-success);
+  border-color: rgba(134, 239, 172, 0.45);
+  background: rgba(134, 239, 172, 0.08);
+}
+
+.epft-alert--error {
+  color: var(--epft-danger);
+  border-color: rgba(252, 165, 165, 0.45);
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.epft-alert__title {
+  font-weight: 600;
+}
+
+.epft-alert__list {
+  margin: 8px 0 0 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.epft-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 56px;
+  padding: 28px 0 72px;
+  border-top: 1px solid var(--pft-line);
+}
+
+@media (max-width: 900px) {
+  .epft-documents-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .epft-actions,
+  .epft-footer-actions {
+    width: 100%;
+  }
+
+  .epft-actions > *,
+  .epft-footer-actions > * {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+}

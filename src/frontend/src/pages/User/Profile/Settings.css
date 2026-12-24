@@ -1,0 +1,95 @@
+.settings-hero {
+  background-color: var(--color-dark);
+  color: var(--color-white);
+  border-bottom: 3px solid var(--color-primary);
+  padding: 40px 20px;
+}
+
+.settings-container {
+  max-width: 980px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.settings-hero h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.settings-hero p {
+  margin: 0;
+  font-size: 14.5px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 36px 20px 60px;
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 14px;
+  border: 1px solid #e5e5e5;
+  background-color: var(--color-white);
+  box-shadow: 0 6px 20px rgba(18, 18, 18, 0.05);
+}
+
+.settings-card--full {
+  grid-column: 1 / -1;
+}
+
+.settings-card__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background-color: rgba(255, 107, 53, 0.14);
+  color: var(--color-primary);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+
+.settings-card__icon.is-danger {
+  background-color: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+}
+
+.settings-card h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--color-dark);
+}
+
+.settings-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-gray);
+}
+
+.settings-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.settings-card__actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9px;
+}
+
+@media (max-width: 720px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
