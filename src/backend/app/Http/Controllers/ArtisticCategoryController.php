@@ -4,17 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Models\ArtisticCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class ArtisticCategoryController extends Controller
 {
+    public const CACHE_KEY = 'catalog_artistic_categories_v1';
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $categories = ArtisticCategory::all();
+        $categories = Cache::remember(self::CACHE_KEY, 600, function () {
+            return ArtisticCategory::orderBy('name')->get()->toArray();
+        });
 
-        return $categories;
+        if (!is_array($categories)) {
+            $categories = ArtisticCategory::orderBy('name')->get()->toArray();
+            Cache::put(self::CACHE_KEY, $categories, 600);
+        }
+
+        return response()->json($categories);
     }
 
     /**

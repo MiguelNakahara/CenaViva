@@ -20,6 +20,18 @@ class Address extends Model
 
     ];
 
+    public function getPostalCodeAttribute($value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        $digits = preg_replace('/\D/', '', (string) $value);
+        if ($digits === '') {
+            return null;
+        }
+        return strlen($digits) <= 8 ? str_pad($digits, 8, '0', STR_PAD_LEFT) : $digits;
+    }
+
     public function user() {
         return $this->morphedByMany(User::class, 'addrressable');
     }

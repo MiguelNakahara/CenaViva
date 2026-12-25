@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 
 class Event extends Model
@@ -13,6 +15,21 @@ class Event extends Model
         'start_time',
         'end_time'
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'start_time' => 'datetime',
+            'end_time' => 'datetime',
+        ];
+    }
+
+    protected function serializeDate(DateTimeInterface $date): string
+    {
+        return Carbon::instance($date)
+            ->setTimezone(config('app.timezone', 'America/Sao_Paulo'))
+            ->toIso8601String();
+    }
 
     public function establishment(){
         return $this->belongsTo(Establishment::class);

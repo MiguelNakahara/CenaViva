@@ -240,6 +240,8 @@ class AdminCatalogController extends Controller
 
     private function clearRelatedCaches(): void
     {
-        Cache::forget('landing_payload_v5');
+        Cache::forget(\App\Http\Controllers\LandingController::CACHE_KEY);
+        Cache::forget(\App\Http\Controllers\ArtisticCategoryController::CACHE_KEY);
+        Cache::forget(\App\Http\Controllers\EstablishmentCategoryController::CACHE_KEY);
     }
 }

@@ -4,17 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Models\EstablishmentCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class EstablishmentCategoryController extends Controller
 {
+    public const CACHE_KEY = 'catalog_establishment_categories_v1';
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $categories = EstablishmentCategory::all();
+        $categories = Cache::remember(self::CACHE_KEY, 600, function () {
+            return EstablishmentCategory::orderBy('name')->get()->toArray();
+        });
 
-        return $categories;
+        if (!is_array($categories)) {
+            $categories = EstablishmentCategory::orderBy('name')->get()->toArray();
+            Cache::put(self::CACHE_KEY, $categories, 600);
+        }
+
+        return response()->json($categories);
     }
 
     /**

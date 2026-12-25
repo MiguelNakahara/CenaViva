@@ -89,9 +89,17 @@ class ReviewController extends Controller
         }
 
         $storedPaths = [];
+        $alreadyReviewed = false;
 
         try {
-            $review = DB::transaction(function () use ($request, $target, $authUser, $dataReview, &$storedPaths) {
+            $review = DB::transaction(function () use ($request, $modelClass, $target, $authUser, $dataReview, &$storedPaths, &$alreadyReviewed) {
+                $lockedTarget = $modelClass::query()->whereKey($target->getKey())->lockForUpdate()->first();
+
+                if ($lockedTarget && $lockedTarget->reviews()->where('reviewer_id', $authUser->id)->exists()) {
+                    $alreadyReviewed = true;
+                    return null;
+                }
+
                 $created = $target->reviews()->create([
                     'reviewer_id' => $authUser->id,
                     'comment' => $dataReview['comment'],
@@ -120,6 +128,12 @@ class ReviewController extends Controller
             return response()->json([
                 'message' => 'Erro ao enviar a avaliação. Tente novamente.',
             ], 500);
+        }
+
+        if ($alreadyReviewed || !$review) {
+            return response()->json([
+                'message' => 'Você já enviou uma avaliação para este item.',
+            ], 409);
         }
 
         $review->load(['user:id,name,user_type', 'images']);

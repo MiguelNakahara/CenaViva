@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\LandingController;
 use App\Models\Establishment;
 use App\Models\Event;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -99,12 +102,13 @@ class EventController extends Controller
         try {
             //Event Create
             $event = DB::transaction(function () use ($request, $eventData, $establishment, &$storedPaths) {
+                $tz = config('app.timezone', 'America/Sao_Paulo');
                 $created = $establishment->events()->create([
                     'name' => $eventData['name'],
                     'description' => $eventData['description'],
                     'value' => isset($eventData['value']) && $eventData['value'] !== '' ? (float) $eventData['value'] : 0,
-                    'start_time' => $eventData['start_time'],
-                    'end_time' => $eventData['end_time'],
+                    'start_time' => Carbon::parse($eventData['start_time'], $tz)->setTimezone($tz),
+                    'end_time' => Carbon::parse($eventData['end_time'], $tz)->setTimezone($tz),
                 ]);
 
                 if(!empty($eventData['artists'])){
@@ -136,6 +140,8 @@ class EventController extends Controller
                 'message' => 'Erro ao cadastrar o evento. Tente novamente.',
             ], 500);
         }
+
+        Cache::forget(LandingController::CACHE_KEY);
 
         $data = $event->load([
             'images',
@@ -315,12 +321,13 @@ class EventController extends Controller
 
         try {
             DB::transaction(function () use ($request, $event, $eventData, $removedIds, &$pathsToDelete, &$storedPaths) {
+                $tz = config('app.timezone', 'America/Sao_Paulo');
                 $event->update([
                     'name' => $eventData['name'],
                     'description' => $eventData['description'],
                     'value' => isset($eventData['value']) && $eventData['value'] !== '' ? (float) $eventData['value'] : 0,
-                    'start_time' => $eventData['start_time'],
-                    'end_time' => $eventData['end_time'],
+                    'start_time' => Carbon::parse($eventData['start_time'], $tz)->setTimezone($tz),
+                    'end_time' => Carbon::parse($eventData['end_time'], $tz)->setTimezone($tz),
                 ]);
 
                 if ($request->has('artists')) {
@@ -367,6 +374,8 @@ class EventController extends Controller
                 Storage::disk('public')->delete($path);
             }
         }
+
+        Cache::forget(LandingController::CACHE_KEY);
 
         $data = $event->load([
             'images',
@@ -444,6 +453,8 @@ class EventController extends Controller
                 Storage::disk('public')->delete($path);
             }
         }
+
+        Cache::forget(LandingController::CACHE_KEY);
 
         return response()->json([
             'message' => 'Evento excluído com sucesso.',

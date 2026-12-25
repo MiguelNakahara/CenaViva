@@ -84,7 +84,7 @@ class AdminUserController extends Controller
         if ($user->status !== UserStatus::ACTIVE) {
             $user->tokens()->delete();
         }
-        Cache::forget('landing_payload_v5');
+        Cache::forget(\App\Http\Controllers\LandingController::CACHE_KEY);
 
         return response()->json([
             'message' => 'Status do usuário atualizado.',

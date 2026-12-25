@@ -360,9 +360,10 @@ function formatAddress(rawAddress) {
 
   const rawPostal = address.postal_code ?? address.zip_code;
   let zipCode = "";
-  if (rawPostal) {
+  if (rawPostal !== undefined && rawPostal !== null && String(rawPostal).trim() !== "") {
     const digits = String(rawPostal).replace(/\D/g, "");
-    zipCode = digits.length === 8 ? `CEP ${digits.slice(0, 5)}-${digits.slice(5)}` : `CEP ${rawPostal}`;
+    const padded = digits.length > 0 && digits.length <= 8 ? digits.padStart(8, "0") : digits;
+    zipCode = padded.length === 8 ? `CEP ${padded.slice(0, 5)}-${padded.slice(5)}` : `CEP ${rawPostal}`;
   }
 
   const lines = [streetWithNumber, neighborhood, cityAndState, zipCode].filter(Boolean);
@@ -934,8 +935,7 @@ export default function EstablishmentDetails() {
     const hasContacts =
       Boolean(establishment.whatsapp) ||
       Boolean(establishment.comercialPhone) ||
-      Boolean(establishment.website) ||
-      Boolean(establishment.cnpj);
+      Boolean(establishment.website);
 
     content = (
       <div className="det-layout" data-tone={establishment.statusKey}>
@@ -1082,18 +1082,6 @@ export default function EstablishmentDetails() {
                       <span className="det-contact-value">{establishment.website}</span>
                     </div>
                   </a>
-                )}
-
-                {establishment.cnpj && (
-                  <div className="det-contact-card">
-                    <div className="det-contact-icon">
-                      <Icon name="file-text" size={18} />
-                    </div>
-                    <div className="det-contact-info">
-                      <span className="det-contact-label">CNPJ</span>
-                      <span className="det-contact-value">{establishment.cnpj}</span>
-                    </div>
-                  </div>
                 )}
               </div>
             </section>

@@ -102,7 +102,7 @@ class User extends Authenticatable
 
         $profileImage = null;
         if ($this->relationLoaded('images') && $this->images->isNotEmpty()) {
-            $avatar = $this->images->firstWhere('type', 'avatar') ?? $this->images->first();
+            $avatar = $this->images->first();
             $profileImage = $avatar?->path;
         }
 

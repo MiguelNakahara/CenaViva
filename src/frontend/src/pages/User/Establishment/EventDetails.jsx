@@ -148,10 +148,12 @@ function formatDateTime(raw) {
     day: "2-digit",
     month: "long",
     year: "numeric",
+    timeZone: "America/Sao_Paulo",
   });
   const timePart = date.toLocaleTimeString("pt-BR", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "America/Sao_Paulo",
   });
   return `${datePart} às ${timePart}`;
 }
@@ -178,9 +180,10 @@ function formatAddress(rawAddress) {
 
   const rawPostal = address.postal_code ?? address.zip_code;
   let zipCode = "";
-  if (rawPostal) {
+  if (rawPostal !== undefined && rawPostal !== null && String(rawPostal).trim() !== "") {
     const digits = String(rawPostal).replace(/\D/g, "");
-    zipCode = digits.length === 8 ? `CEP ${digits.slice(0, 5)}-${digits.slice(5)}` : `CEP ${rawPostal}`;
+    const padded = digits.length > 0 && digits.length <= 8 ? digits.padStart(8, "0") : digits;
+    zipCode = padded.length === 8 ? `CEP ${padded.slice(0, 5)}-${padded.slice(5)}` : `CEP ${rawPostal}`;
   }
 
   const lines = [streetLine, neighborhood, cityState, zipCode].filter(Boolean);

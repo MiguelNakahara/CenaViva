@@ -475,7 +475,12 @@ function formatEstablishmentForForm(responseData) {
     description: String(info.description ?? raw.description ?? ""),
     capacity: raw.capacity ? maskCapacity(raw.capacity) : "",
     cnpj: maskCnpj(info.cnpj ?? raw.cnpj ?? ""),
-    postalCode: maskCep(address.postal_code ?? address.zip_code ?? ""),
+    postalCode: maskCep(
+      (() => {
+        const digits = String(address.postal_code ?? address.zip_code ?? "").replace(/\D/g, "");
+        return digits && digits.length <= 8 ? digits.padStart(8, "0") : digits;
+      })(),
+    ),
     street: String(address.street ?? ""),
     number: String(pivot.number ?? address.number ?? ""),
     complement: String(pivot.complement ?? address.complement ?? ""),

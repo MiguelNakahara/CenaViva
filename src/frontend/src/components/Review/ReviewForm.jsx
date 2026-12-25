@@ -281,6 +281,7 @@ export default function ReviewForm({
   const [submitFeedback, setSubmitFeedback] = useState({ type: "", message: "" });
 
   const blobUrlsRef = useRef([]);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     const urls = blobUrlsRef.current;
@@ -356,7 +357,7 @@ export default function ReviewForm({
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || submittingRef.current) return;
 
     const nextErrors = {};
     const trimmedComment = comment.trim();
@@ -388,6 +389,7 @@ export default function ReviewForm({
 
     setErrors({});
     setSubmitFeedback({ type: "", message: "" });
+    submittingRef.current = true;
     setSubmitting(true);
 
     try {
@@ -439,6 +441,7 @@ export default function ReviewForm({
         "Não foi possível enviar a avaliação. Tente novamente.";
       setSubmitFeedback({ type: "error", message });
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }

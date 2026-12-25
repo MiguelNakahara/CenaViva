@@ -591,7 +591,7 @@ export default function UserProfile() {
         <div className="prf-container">
           <div className="prf-hero__inner">
             {profile && !loading && !errorType && (
-              <Avatar src={profile.photoUrl} name={profile.name} />
+              <Avatar key={profile.photoUrl} src={profile.photoUrl} name={profile.name} />
             )}
 
             <div className="prf-hero__info">

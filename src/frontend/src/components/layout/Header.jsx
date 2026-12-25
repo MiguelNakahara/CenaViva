@@ -2,15 +2,25 @@ import React, { useState, useRef, useEffect } from "react";
 import "./Header.css";
 import { FaUserCircle } from 'react-icons/fa';
 import { FaBars, FaXmark, FaGear, FaRightFromBracket, FaChevronDown, FaShieldHalved } from 'react-icons/fa6';
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useModal } from "../../feedback/context/ModalContext";
 import { useToast } from "../../feedback/context/ToastContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import api from "../../services/api";
 
+function readStoredUser() {
+  try {
+    return localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function Header() {
   const navigate = useNavigate();
-  const token = localStorage.getItem('token');
+  const location = useLocation();
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
+  const [storedUser, setStoredUser] = useState(() => readStoredUser());
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -59,14 +69,27 @@ export default function Header() {
     navigate(route);
   };
   
-  let storedUser;
-  try {
-    storedUser = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null;
-  } catch {
-    storedUser = null;
-  }
   const user_type = storedUser?.user_type ?? null;
   const [isAdmin, setIsAdmin] = useState(() => Boolean(storedUser?.is_admin));
+
+  // Mantém o header sincronizado após login, logout ou navegação entre rotas
+  useEffect(() => {
+    const syncLocalAuth = () => {
+      const nextToken = localStorage.getItem('token');
+      const nextUser = readStoredUser();
+      setToken(nextToken);
+      setStoredUser(nextUser);
+      setIsAdmin(Boolean(nextToken && nextUser?.is_admin));
+    };
+
+    syncLocalAuth();
+    window.addEventListener('storage', syncLocalAuth);
+    window.addEventListener('auth-changed', syncLocalAuth);
+    return () => {
+      window.removeEventListener('storage', syncLocalAuth);
+      window.removeEventListener('auth-changed', syncLocalAuth);
+    };
+  }, [location.pathname]);
 
   // Sincroniza o flag is_admin com o backend caso a sessão no localStorage seja antiga
   useEffect(() => {
@@ -109,9 +132,12 @@ export default function Header() {
       }
       localStorage.removeItem('token');
       localStorage.removeItem('user');
+      setToken(null);
+      setStoredUser(null);
       setIsAdmin(false);
       setIsProfileDropdownOpen(false);
       setIsMobileMenuOpen(false);
+      window.dispatchEvent(new Event('auth-changed'));
       toast.success({
         title: 'DESLOGADO COM SUCESSO',
       });
@@ -131,7 +157,7 @@ export default function Header() {
             {logoUrl ? (
               <img src={logoUrl} alt="Logo do site" className="site-logo-img" />
             ) : (
-              "SIMBOLO"
+              "CenaViva"
             )}
           </Link>
         </div>
@@ -149,13 +175,13 @@ export default function Header() {
               </>
             )}
             {user_type === 'artist' && (
-              <Link to={`/portfolios/${localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).id : ''}`} className="btn btn-outline-orange-header">Portfolio</Link>
+              <Link to={`/portfolios/${storedUser?.id ?? ''}`} className="btn btn-outline-orange-header">Portfolio</Link>
             )}
             {user_type === 'admin' && (
               <>
                 <Link to="/venues" className="btn btn-outline-orange-header">Locais</Link>
                 <Link to="/venues/register" className="btn btn-primary">Cadastrar meu Local</Link>
-                <Link to={`/portfolios/${localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).id : ''}`} className="btn btn-outline-orange-header">Portfolio</Link>
+                <Link to={`/portfolios/${storedUser?.id ?? ''}`} className="btn btn-outline-orange-header">Portfolio</Link>
               </>
             )}
 
@@ -219,7 +245,7 @@ export default function Header() {
             {logoUrl ? (
               <img src={logoUrl} alt="Logo do site" className="site-logo-img" />
             ) : (
-              "SIMBOLO"
+              "CenaViva"
             )}
           </span>
           <button

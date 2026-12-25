@@ -26,6 +26,7 @@ import { useSiteSettings } from '../../context/SiteSettingsContext';
 import DatePicker from '../../components/DatePicker/DatePicker';
 
 import { isValidPhoneNumber } from 'react-phone-number-input';
+import PhoneInput from '../../components/PhoneInput/PhoneInput';
 
 // Ajuste para carregar os marcadores padrões do Leaflet no Ecossistema React
 import iconUrl from 'leaflet/dist/images/marker-icon.png';
@@ -155,8 +156,6 @@ function LocationMarker({ position, setPosition }) {
       />
     ) : null;
   }
-  const medias = await api.get('/social-medias');
-  const MEDIAS = medias.data;
   
 export default function Register() {
   const { settings: siteSettings, resolveImage: resolveSiteImage } = useSiteSettings();
@@ -172,6 +171,8 @@ export default function Register() {
     const expiredAt = location.state?.expired_at;
 
     const [isLoading, setIsLoading] = useState(false);
+    const [isFetchingCep, setIsFetchingCep] = useState(false);
+    const cepAbortRef = useRef(null);
 
     const [error, setError] = useState('');
     const [step, setStep] = useState(1);
@@ -185,30 +186,40 @@ export default function Register() {
     });
     const [categories, setCategories] = useState([]);
     const [infrastructure, setInfrastructure] = useState([]);
+    const [mediasList, setMediasList] = useState([]);
 
 
     useEffect(() => {
-       const loadMedias = async () => {
-        try{
+      const controller = new AbortController();
+      const loadMedias = async () => {
+        try {
+          const response = await api.get('/social-medias', { signal: controller.signal });
+          if (controller.signal.aborted) return;
+          const items = Array.isArray(response.data) ? response.data : [];
+          setMediasList(items);
 
           const initialMedias = {};
-          MEDIAS.forEach(item => {
+          items.forEach(item => {
             initialMedias[item.name] = '';
-          })
+          });
 
           setFormData(prev => ({
-            ...prev, 
-            socialMedia:{
+            ...prev,
+            socialMedia: {
               ...prev.socialMedia,
               ...initialMedias
             }
-          }))
-        }catch(error){
+          }));
+        } catch (error) {
+          if (error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError' || error?.name === 'AbortError') {
+            return;
+          }
           console.error("Erro ao carregar redes sociais: " + error);
         }
-      }
-      
+      };
+
       loadMedias();
+      return () => controller.abort();
     }, []);
 
     const mediasIcons = {
@@ -282,57 +293,134 @@ export default function Register() {
     return `+${limitedDigits.substring(0, 2)} (${limitedDigits.substring(2, 4)}) ${limitedDigits.substring(4, 9)}-${limitedDigits.substring(9)}`;
     
   }
+  const fetchWithTimeout = async (url, timeoutMs = 8000, parentSignal = null) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const onParentAbort = () => controller.abort();
+    if (parentSignal) {
+      if (parentSignal.aborted) {
+        clearTimeout(timer);
+        throw new DOMException('Aborted', 'AbortError');
+      }
+      parentSignal.addEventListener('abort', onParentAbort, { once: true });
+    }
+    try {
+      return await fetch(url, { signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+      if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+    }
+  };
+
   const fetchAddressByCep = async (cepValue) => {
     const cleanCep = cepValue.replace(/\D/g, '');
-    if (cleanCep.length === 8) {
+    if (cleanCep.length !== 8) return;
+
+    if (cepAbortRef.current) {
+      cepAbortRef.current.abort();
+    }
+    const requestController = new AbortController();
+    cepAbortRef.current = requestController;
+    setIsFetchingCep(true);
+
+    try {
+      const response = await fetchWithTimeout(
+        `https://viacep.com.br/ws/${cleanCep}/json/`,
+        8000,
+        requestController.signal,
+      );
+      if (!response.ok) {
+        throw new Error(`ViaCEP respondeu com status ${response.status}`);
+      }
+      const data = await response.json();
+
+      if (requestController.signal.aborted) return;
+
+      if (data.erro) {
+        toast.warning({ title: 'CEP Inválido', message: 'Endereço não encontrado.' });
+        setError('cep');
+        return;
+      }
+
+      setError(null);
+      const city = data.localidade || '';
+      const uf = data.uf || '';
+      const street = data.logradouro || '';
+      const neighborhood = data.bairro || '';
+      const state = data.estado || uf;
+
+      // Preenche imediatamente o endereço sem esperar a geocodificação
+      setFormData(prev => ({
+        ...prev,
+        street,
+        neighborhood,
+        city,
+        state,
+        abbreviation_state: uf,
+      }));
+
+      // Geocodificação complementar com timeout curto (não trava o usuário)
+      let lat = -23.5505;
+      let lng = -46.6333;
+      if (city.toLowerCase() === 'agudos' && uf.toUpperCase() === 'SP') {
+        lat = -22.4694;
+        lng = -48.9863;
+      }
+
       try {
-        const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
-        const data = await response.json();
-        
-        if (!data.erro) {
-          setError(null);
-          let lat = -23.5505;
-          let lng = -46.6333;
-          try {
-            const geoResp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(`${data.logradouro}, ${data.localidade}, ${data.uf}, Brazil`)}`);
-            const geoData = await geoResp.json();
+        const query = street ? `${street}, ${city}, ${uf}, Brazil` : `${city}, ${uf}, Brazil`;
+        const geoResp = await fetchWithTimeout(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`,
+          5000,
+          requestController.signal,
+        );
+        const geoData = geoResp.ok ? await geoResp.json() : [];
 
-            if (geoData && geoData.length > 0) {
-              lat = parseFloat(geoData[0].lat);
-              lng = parseFloat(geoData[0].lon);
-            }else{
-              const geoResp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(`${data.localidade}, ${data.uf}, Brazil`)}`);
-              const geoData = await geoResp.json();
-              
-              if (geoData && geoData.length > 0 && userType === 'venue') {
-                toast.warning({
-                  title: 'Rua Não Encontrada',
-                  message: "A rua não foi encontrada, procure-a manualmente para melhor precisão"
-                })
-              }
-              lat = parseFloat(geoData[0].lat);
-              lng = parseFloat(geoData[0].lon);
-            }
-          }catch (e) {
-            console.error("Erro na geocodificação complementar:", e);
+        if (geoData && geoData.length > 0) {
+          lat = parseFloat(geoData[0].lat);
+          lng = parseFloat(geoData[0].lon);
+        } else if (street) {
+          const fallbackResp = await fetchWithTimeout(
+            `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(`${city}, ${uf}, Brazil`)}`,
+            5000,
+            requestController.signal,
+          );
+          const fallbackData = fallbackResp.ok ? await fallbackResp.json() : [];
+          if (fallbackData && fallbackData.length > 0) {
+            lat = parseFloat(fallbackData[0].lat);
+            lng = parseFloat(fallbackData[0].lon);
           }
-
-          setFormData(prev => ({
-            ...prev, 
-            street: data.logradouro, 
-            neighborhood: data.bairro, 
-            city: data.localidade, 
-            state: data.estado,
-            abbreviation_state: data.uf,
-            lat,
-            lng
-          }));
-        } else {
-          toast.warning({ title: 'CEP Inválido', message: 'Endereço não encontrado.' });
-          setError('cep');
+          if (userType === 'venue') {
+            toast.warning({
+              title: 'Rua Não Encontrada',
+              message: 'A rua não foi encontrada no mapa; ajuste o pino manualmente se necessário.',
+            });
+          }
         }
-      } catch (error) {
-        console.error("Erro ao buscar CEP:", error);
+      } catch (geoErr) {
+        if (!requestController.signal.aborted && userType === 'venue') {
+          toast.warning({
+            title: 'Mapa aproximado',
+            message: 'A busca de coordenadas demorou demais. Ajuste o pino no mapa manualmente se precisar.',
+          });
+        }
+        console.warn('Geocodificação complementar falhou/expirou:', geoErr);
+      }
+
+      if (!requestController.signal.aborted) {
+        setFormData(prev => ({ ...prev, lat, lng }));
+      }
+    } catch (err) {
+      if (requestController.signal.aborted) return;
+      console.error('Erro ao buscar CEP:', err);
+      setError('cep');
+      toast.warning({
+        title: err?.name === 'AbortError' ? 'Tempo esgotado na busca do CEP' : 'Erro ao buscar CEP',
+        message: 'A consulta ao CEP demorou ou falhou. Verifique sua conexão ou preencha manualmente.',
+      });
+    } finally {
+      if (cepAbortRef.current === requestController) {
+        setIsFetchingCep(false);
       }
     }
   };
@@ -356,12 +444,8 @@ export default function Register() {
       const maskedCep = formatPostalCode(value);
       setFormData(prev => ({ ...prev, [name]: maskedCep }));
       if (maskedCep.length === 9) {fetchAddressByCep(maskedCep);}
-    } else if(name==='comercial_phone'){
-      const comercial_phone = formatPhone(value, formData.comercial_phone);
-      setFormData(prev => ({ ...prev, [name]: comercial_phone }));
-    }else if(name==='whatsapp'){
-      const whatsapp = formatPhone(value, formData.whatsapp);
-      setFormData(prev => ({...prev, [name] : whatsapp }));
+    } else if(name==='comercial_phone' || name==='whatsapp'){
+      setFormData(prev => ({ ...prev, [name]: value }));
     }
     else {
       setFormData(prev => ({ ...prev, [name]: value }));
@@ -536,7 +620,10 @@ export default function Register() {
             message: "Documento Inválido! Verifique e tente novamente"
           });
           return false;
-        }if( !isValidPhoneNumber(formData.comercial_phone) || !isValidPhoneNumber(formData.whatsapp)){
+        }if(
+          !isValidPhoneNumber(String(formData.comercial_phone || '').replace(/[^\d+]/g, '')) ||
+          !isValidPhoneNumber(String(formData.whatsapp || '').replace(/[^\d+]/g, ''))
+        ){
           toast.warning({
             title: 'Telefone(s) Inválido(s)',
             message: 'Verifique os numeros de telefone inseridos!'
@@ -747,7 +834,7 @@ export default function Register() {
                 style={{ height: '30px', maxWidth: '150px', width: 'auto', objectFit: 'contain', display: 'block' }}
               />
             ) : (
-              'SIMBOLO'
+              'CenaViva'
             )}
           </span>
         </div>
@@ -906,20 +993,20 @@ export default function Register() {
               
               <div className="input-row">
                 <div className="input-block"><label>CEP</label><input type="text" name="postal_code" value={formData.postal_code} onChange={handleChange} placeholder="00000-000" maxLength="9" required /></div>
-                <div className="input-block"><label>Estado</label><input type="text" name="state" value={formData.state} readOnly className="input-readonly" placeholder="UF" required /></div>
+                <div className="input-block"><label>Estado</label><input type="text" name="state" value={formData.state} onChange={handleChange} readOnly={error !== 'cep'} className={error !== 'cep' ? 'input-readonly' : ''} placeholder={isFetchingCep ? 'Buscando...' : 'UF'} required /></div>
               </div>
 
               <div className="input-row">
-                <div className="input-block flex-2"><label>Rua / Logradouro</label><input type="text" name="street" value={formData.street} readOnly className="input-readonly" placeholder="Buscando rua..." required /></div>
+                <div className="input-block flex-2"><label>Rua / Logradouro</label><input type="text" name="street" value={formData.street} onChange={handleChange} readOnly={error !== 'cep'} className={error !== 'cep' ? 'input-readonly' : ''} placeholder={isFetchingCep ? 'Buscando rua...' : 'Rua / Logradouro'} required /></div>
                 {userType != 'customer' ? (<div className="input-block flex-1"><label>Número</label><input type="text" name="number" value={formData.number} onChange={handleChange} placeholder="Ex: 123" required /></div>) : ''}
               </div>
 
               <div className="input-row">
-                <div className="input-block flex-1"><label>Bairro</label><input type="text" name="neighborhood" value={formData.neighborhood} readOnly className="input-readonly" placeholder="Bairro" required /></div>
+                <div className="input-block flex-1"><label>Bairro</label><input type="text" name="neighborhood" value={formData.neighborhood} onChange={handleChange} readOnly={error !== 'cep'} className={error !== 'cep' ? 'input-readonly' : ''} placeholder={isFetchingCep ? 'Buscando...' : 'Bairro'} required /></div>
                 {userType != 'customer' ? (<div className="input-block flex-1"><label>Complemento</label><input type="text" name="complement" value={formData.complement} onChange={handleChange} placeholder="Sala, Bloco, Galpão..." /></div>) : '' }
               </div>
 
-              <div className="input-block"><label>Cidade</label><input type="text" name="city" value={formData.city} readOnly className="input-readonly" placeholder="Cidade" required /></div>
+              <div className="input-block"><label>Cidade</label><input type="text" name="city" value={formData.city} onChange={handleChange} readOnly={error !== 'cep'} className={error !== 'cep' ? 'input-readonly' : ''} placeholder={isFetchingCep ? 'Buscando...' : 'Cidade'} required /></div>
 
               {/* MAPA COM CORREÇÃO DE ALTURA E GATILHO DE RESIZE */}
               { userType === 'venue' && (
@@ -966,11 +1053,11 @@ export default function Register() {
               <div className="input-row">
                 <div className="input-block">
                   <label>Telefone Comercial</label>
-                  <input type="text" name="comercial_phone" value={formData.comercial_phone} onChange={handleChange} placeholder="+00 (00) 0000-0000" maxLength="20" required />
+                  <PhoneInput name="comercial_phone" value={formData.comercial_phone} onChange={handleChange} required />
                 </div>
                 <div className="input-block">
                   <label>WhatsApp para Contratos</label>
-                  <input type="text" name="whatsapp" value={formData.whatsapp} onChange={handleChange} placeholder="(00) 90000-0000" required />
+                  <PhoneInput name="whatsapp" value={formData.whatsapp} onChange={handleChange} required />
                 </div>
               </div>
               <p className="field-public-warning">
@@ -983,10 +1070,7 @@ export default function Register() {
               </div>
 
               <div className="social-inputs-grid">
-                {Object.keys(MEDIAS).map((mediaKey) => {
-                    return socialMedia(MEDIAS[mediaKey].name);
-                })
-                }
+                {mediasList.map((media) => socialMedia(media.name))}
               </div>
               <div className="input-block">
                 <label>Áreas Culturais de Atuação (Selecione múltiplas)</label>
@@ -1034,8 +1118,8 @@ export default function Register() {
               </div>
 
               <div className="input-row">
-                <div className="input-block"><label>Telefone do Local</label><input type="text" name="comercial_phone" value={formData.comercial_phone} onChange={handleChange} placeholder="+99 (00) 0000-0000" required max='19' /></div>
-                <div className="input-block"><label>WhatsApp Comercial</label><input type="text" name="whatsapp" value={formData.whatsapp} onChange={handleChange} placeholder="+99 (00) 90000-0000" max='19' required /></div>
+                <div className="input-block"><label>Telefone do Local</label><PhoneInput name="comercial_phone" value={formData.comercial_phone} onChange={handleChange} required /></div>
+                <div className="input-block"><label>WhatsApp Comercial</label><PhoneInput name="whatsapp" value={formData.whatsapp} onChange={handleChange} required /></div>
               </div>
               <p className="field-public-warning">
                 Aviso: o telefone do local e o WhatsApp comercial ficarão <strong>visíveis publicamente</strong> na página do estabelecimento e no seu perfil.
@@ -1046,10 +1130,7 @@ export default function Register() {
               </div>
 
               <div className="social-inputs-grid">
-                {Object.keys(MEDIAS).map((mediaKey) => {
-                    return socialMedia(MEDIAS[mediaKey].name);
-                })
-                }
+                {mediasList.map((media) => socialMedia(media.name))}
               </div>
 
               <div className="input-block">

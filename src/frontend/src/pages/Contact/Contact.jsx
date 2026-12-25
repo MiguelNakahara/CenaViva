@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FaArrowRight, FaClock, FaEnvelope, FaPhone } from "react-icons/fa6";
+import api from "../../services/api";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import "./Contact.css";
 
@@ -55,6 +56,7 @@ export default function Contact() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -63,8 +65,9 @@ export default function Contact() {
     setSent(false);
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (submitting) return;
 
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
       setError("Preencha nome, e-mail e mensagem para enviar.");
@@ -76,25 +79,37 @@ export default function Contact() {
       return;
     }
 
-    const subject = encodeURIComponent(
-      `[CenaViva] ${form.subject || "Contato"} — ${form.name.trim()}`
-    );
-    const body = encodeURIComponent(
-      [
-        `Nome: ${form.name.trim()}`,
-        `E-mail: ${form.email.trim()}`,
-        form.company.trim() ? `Organização/Espaço: ${form.company.trim()}` : null,
-        form.subject ? `Assunto: ${form.subject}` : null,
-        "",
-        form.message.trim(),
-      ]
-        .filter((line) => line !== null)
-        .join("\n")
-    );
+    setSubmitting(true);
+    setError("");
+    setSent(false);
 
-    window.location.href = `mailto:${mainEmail}?subject=${subject}&body=${body}`;
-    setSent(true);
-    setForm(INITIAL_FORM);
+    try {
+      await api.post("/contact", {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        company: form.company.trim() || null,
+        subject: form.subject || "Contato",
+        message: form.message.trim(),
+      });
+      setSent(true);
+      setForm(INITIAL_FORM);
+    } catch (err) {
+      const status = err?.response?.status;
+      if (status === 422) {
+        const errors = err.response?.data?.errors;
+        const firstMsg = errors ? Object.values(errors).flat()[0] : "";
+        setError(firstMsg || "Revise os dados informados e tente novamente.");
+      } else if (status === 429) {
+        setError("Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.");
+      } else {
+        setError(
+          err?.response?.data?.message ||
+            "Não foi possível enviar sua mensagem agora. Tente novamente mais tarde."
+        );
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -216,7 +231,7 @@ export default function Contact() {
               )}
               {sent && (
                 <p className="contact-feedback contact-feedback--success" role="status">
-                  Seu aplicativo de e-mail foi aberto com a mensagem pronta para envio.
+                  Mensagem enviada com sucesso! Retornaremos em breve pelo e-mail informado.
                 </p>
               )}
 
@@ -288,8 +303,8 @@ export default function Contact() {
                 />
               </div>
 
-              <button type="submit" className="contact-submit">
-                Enviar mensagem
+              <button type="submit" className="contact-submit" disabled={submitting}>
+                {submitting ? "Enviando..." : "Enviar mensagem"}
                 <FaArrowRight aria-hidden="true" />
               </button>
             </form>

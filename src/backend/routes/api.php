@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\TeamMemberController;
 use App\Http\Controllers\ArtistController;
 use App\Http\Controllers\ArtisticCategoryController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EstablishmentController;
 use App\Http\Controllers\EstablishmentCategoryController;
@@ -50,8 +51,10 @@ Route::get('landing', [LandingController::class, 'index']);
 Route::get('landing/catalog', [LandingController::class, 'catalog'])
     ->middleware('throttle:60,1');
 
-// News
+// News & Contato
 Route::get('news', [NewsController::class, 'index']);
+Route::post('contact', [ContactController::class, 'send'])
+    ->middleware('throttle:5,1');
 
 // Leitura pública de perfis (controller filtra campos privados quando não é o próprio titular)
 Route::get('/user/{id}', [UserController::class, 'show']);

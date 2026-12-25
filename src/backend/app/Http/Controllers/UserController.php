@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\UserConsent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -188,23 +189,35 @@ class UserController extends Controller
             'profile_image.max' => 'A imagem não pode ter mais de 2 MB.',
         ]);
 
+        $newProfileImagePath = null;
+        if ($request->hasFile('profile_image')) {
+            $newProfileImagePath = $request->file('profile_image')->store('profiles', 'public');
+
+            if (!$newProfileImagePath) {
+                Log::error('Falha ao salvar foto de perfil no disco público.', [
+                    'user_id' => $user->id,
+                ]);
+                return response()->json([
+                    'message' => 'Não foi possível salvar a foto de perfil no servidor.',
+                ], 500);
+            }
+        }
+
         $user->name = $validated['name'];
         $user->email = $validated['email'];
         $user->date_of_birth = $validated['birth_date'];
         $user->save();
 
-        if ($request->hasFile('profile_image')) {
-            $path = $request->file('profile_image')->store('profiles', 'public');
-
+        if ($newProfileImagePath) {
             $currentAvatar = $user->images()->first();
             if ($currentAvatar) {
                 if ($currentAvatar->path && Storage::disk('public')->exists($currentAvatar->path)) {
                     Storage::disk('public')->delete($currentAvatar->path);
                 }
-                $currentAvatar->update(['path' => $path]);
+                $currentAvatar->update(['path' => $newProfileImagePath]);
             } else {
                 $user->images()->create([
-                    'path' => $path,
+                    'path' => $newProfileImagePath,
                 ]);
             }
         }
@@ -739,7 +752,7 @@ class UserController extends Controller
                 $userData['categories'] = $artist->categories->toArray();
             }
 
-            if ($artist->images && $artist->images->isNotEmpty()) {
+            if (empty($userData['profile_image']) && $artist->images && $artist->images->isNotEmpty()) {
                 $userData['profile_image'] = $artist->images->first()?->path;
             }
         }

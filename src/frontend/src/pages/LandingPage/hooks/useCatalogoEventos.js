@@ -46,14 +46,18 @@ export function useEventsCatalog(initialCatalog = null, initialLoading = false) 
 
   const hasUserFilteredRef = useRef(false);
   const abortRef = useRef(null);
+  const filtersRef = useRef(INITIAL_FILTERS);
+  const pageRef = useRef(1);
 
   // Hidrata com a 1ª página vinda de GET /api/landing sem fazer nova requisição
   useEffect(() => {
     if (!initialCatalog || hasUserFilteredRef.current) return;
+    const nextPage = initialCatalog.page ?? 1;
     setEvents(initialCatalog.items ?? []);
     setTotal(initialCatalog.total ?? 0);
     setHasMore(Boolean(initialCatalog.hasMore));
-    setPage(initialCatalog.page ?? 1);
+    setPage(nextPage);
+    pageRef.current = nextPage;
     setLoading(false);
     setError(null);
   }, [initialCatalog]);
@@ -110,58 +114,60 @@ export function useEventsCatalog(initialCatalog = null, initialLoading = false) 
   const updateFilters = useCallback(
     (newFilters) => {
       hasUserFilteredRef.current = true;
-      setFilters((prev) => {
-        const next = { ...prev, ...newFilters };
-        const nextType = next.type || next.tipo || 'evento';
-        const nextSort = next.sort || next.ordem || 'padrao';
-        if (nextType !== 'evento') {
-          next.date = 'qualquer';
-          next.data = 'qualquer';
-          next.price = 'qualquer';
-          next.preco = 'qualquer';
-          if (['data-asc', 'data-desc', 'preco-asc', 'preco-desc'].includes(nextSort)) {
-            next.sort = 'padrao';
-            next.ordem = 'padrao';
-          }
+      const next = { ...filtersRef.current, ...newFilters };
+      const nextType = next.type || next.tipo || 'evento';
+      const nextSort = next.sort || next.ordem || 'padrao';
+      if (nextType !== 'evento') {
+        next.date = 'qualquer';
+        next.data = 'qualquer';
+        next.price = 'qualquer';
+        next.preco = 'qualquer';
+        if (['data-asc', 'data-desc', 'preco-asc', 'preco-desc'].includes(nextSort)) {
+          next.sort = 'padrao';
+          next.ordem = 'padrao';
         }
-        if (nextType !== 'estabelecimento') {
-          if (['capacidade-desc', 'capacidade-asc'].includes(nextSort)) {
-            next.sort = 'padrao';
-            next.ordem = 'padrao';
-          }
+      }
+      if (nextType !== 'estabelecimento') {
+        if (['capacidade-desc', 'capacidade-asc'].includes(nextSort)) {
+          next.sort = 'padrao';
+          next.ordem = 'padrao';
         }
-        setPage(1);
-        executeSearch(next, 1, false);
-        return next;
-      });
+      }
+      filtersRef.current = next;
+      pageRef.current = 1;
+      setFilters(next);
+      setPage(1);
+      executeSearch(next, 1, false);
     },
     [executeSearch],
   );
 
   const clearFilters = useCallback(() => {
     hasUserFilteredRef.current = true;
-    setFilters((prev) => {
-      const next = {
-        ...INITIAL_FILTERS,
-        type: prev.type || 'evento',
-        tipo: prev.tipo || 'evento',
-      };
-      setPage(1);
-      executeSearch(next, 1, false);
-      return next;
-    });
+    const prev = filtersRef.current;
+    const next = {
+      ...INITIAL_FILTERS,
+      type: prev.type || 'evento',
+      tipo: prev.tipo || 'evento',
+    };
+    filtersRef.current = next;
+    pageRef.current = 1;
+    setFilters(next);
+    setPage(1);
+    executeSearch(next, 1, false);
   }, [executeSearch]);
 
   const loadMore = useCallback(() => {
     hasUserFilteredRef.current = true;
-    const nextPage = page + 1;
+    const nextPage = pageRef.current + 1;
+    pageRef.current = nextPage;
     setPage(nextPage);
-    executeSearch(filters, nextPage, true);
-  }, [filters, page, executeSearch]);
+    executeSearch(filtersRef.current, nextPage, true);
+  }, [executeSearch]);
 
   const retry = useCallback(() => {
-    executeSearch(filters, page, false);
-  }, [filters, page, executeSearch]);
+    executeSearch(filtersRef.current, pageRef.current, false);
+  }, [executeSearch]);
 
   return {
     filters,

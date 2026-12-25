@@ -13,12 +13,20 @@ function formatDate(isoDate) {
   const isSameDay = (a, b) =>
     a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-  const timeString = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const timeString = date.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Sao_Paulo',
+  });
 
   if (isSameDay(date, today)) return `Hoje · ${timeString}`;
   if (isSameDay(date, tomorrow)) return `Amanhã · ${timeString}`;
 
-  const formattedDate = date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+  const formattedDate = date.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+    timeZone: 'America/Sao_Paulo',
+  });
   return `${formattedDate} · ${timeString}`;
 }
 

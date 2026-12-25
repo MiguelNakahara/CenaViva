@@ -154,6 +154,13 @@ function maskZipCode(value) {
   return `${digits.slice(0, 5)}-${digits.slice(5)}`;
 }
 
+function formatStoredZipCode(value) {
+  const digits = onlyDigits(value);
+  if (!digits) return "";
+  const padded = digits.length <= 8 ? digits.padStart(8, "0") : digits.slice(0, 8);
+  return maskZipCode(padded);
+}
+
 const INPUT_MASKS = {
   whatsapp: maskPhone,
   businessPhone: maskPhone,
@@ -318,7 +325,7 @@ function formatProfileForForm(responseData) {
       neighborhood: String(address.neighborhood ?? ""),
       city: String(address.city ?? ""),
       state: String(address.abbreviation_state ?? address.state ?? "").toUpperCase(),
-      zipCode: maskZipCode(address.postal_code ?? address.zip_code ?? ""),
+      zipCode: formatStoredZipCode(address.postal_code ?? address.zip_code ?? ""),
       categoryIds: getCategoryIds(raw.categories),
     },
   };
@@ -517,15 +524,15 @@ function CategoriesField({ selectedIds, onToggle, error }) {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let ignore = false;
+    const controller = new AbortController();
 
     async function loadOptions() {
       setLoading(true);
       setFailed(false);
 
       try {
-        const response = await api.get(CATEGORIES_URL);
-        if (ignore) return;
+        const response = await api.get(CATEGORIES_URL, { signal: controller.signal });
+        if (controller.signal.aborted) return;
 
         const list = Array.isArray(response.data) ? response.data : (response.data?.data ?? []);
 
@@ -536,18 +543,25 @@ function CategoriesField({ selectedIds, onToggle, error }) {
         );
         setOptions(normalized.filter((option) => option.name));
       } catch (requestError) {
-        if (ignore) return;
+        if (
+          controller.signal.aborted ||
+          requestError?.code === "ERR_CANCELED" ||
+          requestError?.name === "CanceledError" ||
+          requestError?.name === "AbortError"
+        ) {
+          return;
+        }
         console.error("Falha ao carregar as categorias:", requestError);
         setFailed(true);
       } finally {
-        if (!ignore) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
 
     loadOptions();
 
     return () => {
-      ignore = true;
+      controller.abort();
     };
   }, [attempt]);
 
@@ -804,9 +818,7 @@ export default function EditProfile() {
     setSubmitting(true);
 
     try {
-      const response = await api.post(getUpdateProfileUrl(userId), buildFormData(form, options), {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await api.post(getUpdateProfileUrl(userId), buildFormData(form, options));
 
       const updated = formatProfileForForm(response.data);
       if (updated) {
@@ -820,11 +832,13 @@ export default function EditProfile() {
       if (response.data?.user) {
         const userObj = response.data.user;
         try {
+          const prevUser = JSON.parse(localStorage.getItem("user") || "{}");
           localStorage.setItem("user", JSON.stringify({
             id: userObj.id,
             name: userObj.name,
             user_type: userObj.user_type,
             profile_image: userObj.profile_image ?? null,
+            is_admin: Boolean(userObj.is_admin ?? prevUser?.is_admin),
           }));
         } catch {
           // ignore

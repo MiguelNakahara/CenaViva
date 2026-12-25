@@ -289,16 +289,15 @@ const API_ORIGIN = getApiOrigin();
 
 // Endereço completo da foto de perfil.
 function getPhotoUrl(image) {
-  const path = typeof image === "string" ? image : (image?.url ?? image?.path);
+  const path = typeof image === "string" ? image : (image?.url ?? image?.path ?? image?.image_url);
   if (!path) return "";
 
   // Já é um endereço completo: usa como está.
-  if (path.startsWith("http")) return path;
+  if (/^(https?:|data:|blob:)/i.test(path)) return path;
 
-  // Se o Laravel devolver só o caminho do disco (ex.: "profiles/1.jpg"),
-  // troque a linha abaixo por: `${API_ORIGIN}/storage/${path}`
-  const cleanPath = path.startsWith("/") ? path.slice(1) : path;
-  return `${API_ORIGIN}/${cleanPath}`;
+  const cleanPath = String(path).replace(/^\/+/, "");
+  const storagePath = cleanPath.startsWith("storage/") ? cleanPath : `storage/${cleanPath}`;
+  return `${API_ORIGIN}/${storagePath}`;
 }
 
 // Categorias podem vir como texto ("Música") ou objeto ({ name: "Música" }).
@@ -323,7 +322,13 @@ function formatAddress(rawAddress) {
 
   const street = [address.street, address.number, address.complement].filter(Boolean).join(", ");
   const cityAndState = [address.city, address.state].filter(Boolean).join(" - ");
-  const zipCode = address.zip_code ? `CEP ${address.zip_code}` : "";
+  const rawPostal = address.postal_code ?? address.zip_code;
+  let zipCode = "";
+  if (rawPostal !== undefined && rawPostal !== null && String(rawPostal).trim() !== "") {
+    const digits = String(rawPostal).replace(/\D/g, "");
+    const padded = digits.length > 0 && digits.length <= 8 ? digits.padStart(8, "0") : digits;
+    zipCode = padded.length === 8 ? `CEP ${padded.slice(0, 5)}-${padded.slice(5)}` : `CEP ${rawPostal}`;
+  }
 
   const lines = [street, address.neighborhood, cityAndState, zipCode].filter(Boolean);
   return { lines, cityAndState };
@@ -1112,7 +1117,7 @@ export default function Profile() {
       {/* Faixa preta com foto, nome, tipo da conta e botão de editar */}
       <header className="prf-hero">
         <div className="prf-container prf-hero__inner">
-          {loadedProfile && <Avatar photoUrl={loadedProfile.photoUrl} name={loadedProfile.name} />}
+          {loadedProfile && <Avatar key={loadedProfile.photoUrl} photoUrl={loadedProfile.photoUrl} name={loadedProfile.name} />}
 
           <div className="prf-hero__info">
             <h1>{loadedProfile ? loadedProfile.name || "Nome não informado" : "Meu perfil"}</h1>

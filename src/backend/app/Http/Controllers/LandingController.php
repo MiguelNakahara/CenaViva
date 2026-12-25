@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
 
 class LandingController extends Controller
 {
+    public const CACHE_KEY = 'landing_payload_v6';
+
     private const PER_PAGE_DEFAULT = 6;
     private const PER_PAGE_MAX = 24;
 
@@ -22,7 +24,7 @@ class LandingController extends Controller
      */
     public function index()
     {
-        $payload = Cache::remember('landing_payload_v5', 15, function () {
+        $payload = Cache::remember(self::CACHE_KEY, 15, function () {
             $now = Carbon::now();
             $todayStart = $now->copy()->startOfDay();
             $todayEnd = $now->copy()->endOfDay();
@@ -49,7 +51,8 @@ class LandingController extends Controller
 
             $todayEvents = $todayEventModels
                 ->map(fn (Event $event) => $this->formatEventCard($event))
-                ->values();
+                ->values()
+                ->all();
 
             // 2) Primeira página do catálogo (tipo padrão: eventos)
             $catalogQuery = Event::select(['id', 'establishment_id', 'name', 'description', 'value', 'start_time', 'end_time'])
@@ -71,7 +74,8 @@ class LandingController extends Controller
             $catalogPaginator = $catalogQuery->paginate(self::PER_PAGE_DEFAULT, ['*'], 'page', 1);
             $catalogItems = collect($catalogPaginator->items())
                 ->map(fn (Event $event) => $this->formatEventCard($event))
-                ->values();
+                ->values()
+                ->all();
 
             // 3) Artistas em destaque (máx. 12)
             $featuredArtists = Artist::select(['user_id', 'artistic_name'])
@@ -89,7 +93,8 @@ class LandingController extends Controller
                 ->limit(12)
                 ->get()
                 ->map(fn (Artist $artist) => $this->formatArtistCard($artist))
-                ->values();
+                ->values()
+                ->all();
 
             // 4) Espaços culturais / estabelecimentos em destaque (máx. 12)
             $venuesRaw = Establishment::select(['id', 'name', 'capacity', 'created_at'])
@@ -110,7 +115,8 @@ class LandingController extends Controller
 
             $featuredVenues = $venuesRaw
                 ->map(fn (Establishment $venue) => $this->formatVenueCard($venue))
-                ->values();
+                ->values()
+                ->all();
 
             // 5) Pins leves para o mapa (espaços culturais + eventos ativos/próximos)
             $mapVenues = Establishment::select(['id', 'name'])
@@ -375,7 +381,10 @@ class LandingController extends Controller
             $this->applySortOrder($query, 'evento', $sort);
 
             $paginator = $query->paginate($perPage, ['*'], 'page', $page);
-            $items = collect($paginator->items())->map(fn (Event $ev) => $this->formatEventCard($ev))->values();
+            if ($page > 1 && $paginator->isEmpty() && $paginator->total() > 0) {
+                $paginator = $query->paginate($perPage, ['*'], 'page', $paginator->lastPage());
+            }
+            $items = collect($paginator->items())->map(fn (Event $ev) => $this->formatEventCard($ev))->values()->all();
         }
 
         return response()->json([
@@ -409,8 +418,12 @@ class LandingController extends Controller
             'titulo' => $event->name,
             'descricao' => $this->formatSnippet($event->description),
             'imagem' => $firstImage,
-            'dataHora' => (string) $event->start_time,
-            'dataFim' => (string) $event->end_time,
+            'dataHora' => $event->start_time
+                ? Carbon::parse($event->start_time)->setTimezone(config('app.timezone'))->toIso8601String()
+                : '',
+            'dataFim' => $event->end_time
+                ? Carbon::parse($event->end_time)->setTimezone(config('app.timezone'))->toIso8601String()
+                : '',
             'preco' => $isFree
                 ? ['tipo' => 'gratuito', 'type' => 'free', 'valor' => 0]
                 : ['tipo' => 'pago', 'type' => 'paid', 'valor' => $value],
