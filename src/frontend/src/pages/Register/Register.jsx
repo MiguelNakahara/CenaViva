@@ -616,11 +616,25 @@ export default function Register() {
           key !== 'clipping' &&
           key !== 'socialMedia' &&
           key !== 'youtubeLinks' &&
+          key !== 'categories' &&
+          key !== 'infrastructures' &&
           key !== 'accepted_terms')
           {
             dataToSend.append(key,formData[key]);
           }
       });
+
+      if (Array.isArray(formData.categories) && formData.categories.length > 0) {
+        formData.categories.forEach((categoryId) => {
+          dataToSend.append('categories[]', categoryId);
+        });
+      }
+
+      if (Array.isArray(formData.infrastructures) && formData.infrastructures.length > 0) {
+        formData.infrastructures.forEach((infrastructureId) => {
+          dataToSend.append('infrastructures[]', infrastructureId);
+        });
+      }
 
       dataToSend.append('accepted_terms', formData.accepted_terms ? '1' : '0');
 
