@@ -931,8 +931,12 @@ export default function Register() {
                       d.setFullYear(d.getFullYear() - 18);
                       return d.toISOString().split('T')[0];
                     })()}
+                    disabledHint="É necessário ter 18 anos ou mais. Datas mais recentes estão desabilitadas."
                     required
                   />
+                  <small style={{ display: 'block', marginTop: '6px', color: '#64748b', fontSize: '12px' }}>
+                    É necessário ter 18 anos ou mais para se cadastrar na plataforma.
+                  </small>
                 </div>
               </div>
 

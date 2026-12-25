@@ -3,6 +3,19 @@
    Cadastro.css (mesma linguagem de sombras, hover e animações de entrada)
    ====================================================================== */
 
+.auth-notice {
+  margin: -8px 0 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+
 /* Centralização da página */
 .auth-container {
   min-height: 100vh;

@@ -33,9 +33,11 @@
 
 .div-edit {
   display: flex;
-  margin-top: 5%;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
   justify-content: center;
-  align-items: center;
+  align-items: stretch;
 }
 
 .det-page [data-tone="approved"] {

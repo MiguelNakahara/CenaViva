@@ -15,7 +15,7 @@ export default function Footer() {
           {logoUrl ? (
             <img src={logoUrl} alt="Logo do site" className="footer-logo-img" />
           ) : (
-            <h3 className="footer-logo">LOGOTIPO</h3>
+            <h3 className="footer-logo">CenaViva</h3>
           )}
           <p>Conectando talentos, fomentando a cultura e impulsionando negócios locais.</p>
         </div>

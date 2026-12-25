@@ -334,6 +334,20 @@
   color: var(--color-white);
 }
 
+/* --- AVISO DE DATAS DESABILITADAS --- */
+.dp-disabled-hint {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
 /* --- ATALHOS RÁPIDOS (Hoje / Limpar) --- */
 .dp-shortcuts {
   display: flex;

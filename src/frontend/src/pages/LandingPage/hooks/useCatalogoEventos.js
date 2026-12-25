@@ -144,12 +144,7 @@ export function useEventsCatalog(initialCatalog = null, initialLoading = false) 
 
   const clearFilters = useCallback(() => {
     hasUserFilteredRef.current = true;
-    const prev = filtersRef.current;
-    const next = {
-      ...INITIAL_FILTERS,
-      type: prev.type || 'evento',
-      tipo: prev.tipo || 'evento',
-    };
+    const next = { ...INITIAL_FILTERS };
     filtersRef.current = next;
     pageRef.current = 1;
     setFilters(next);

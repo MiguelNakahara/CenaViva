@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../../../services/api";
+import { useToast } from "../../../feedback/context/ToastContext";
 import DateTimePicker from "../../../components/DatePicker/DateTimePicker";
 import "./EstablishmentDetails.css";
 import "./EventRegister.css";
@@ -184,6 +185,7 @@ const SERVER_FIELD_MAP = {
 export default function EventRegister() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [form, setForm] = useState({
     name: "",
@@ -393,13 +395,12 @@ export default function EventRegister() {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      setFeedback({
-        type: "success",
+      toast.success({
+        title: "Evento criado",
         message: "Evento marcado com sucesso!",
-        errors: [],
       });
 
-      setTimeout(() => navigate(`/venues/${id}`), 900);
+      navigate(`/venues/${id}`, { replace: true });
     } catch (error) {
       console.error("Erro ao cadastrar evento:", error);
       const responseErrors = error?.response?.data?.errors ?? {};

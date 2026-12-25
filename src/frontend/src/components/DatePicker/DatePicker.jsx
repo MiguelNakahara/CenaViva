@@ -44,16 +44,17 @@ export default function DatePicker({
   required,
   maxDate,
   minDate,
+  disabledHint,
   placeholder = 'DD/MM/AAAA',
 }) {
   const [open, setOpen]               = useState(false);
   const [yearPickerOpen, setYearPickerOpen] = useState(false);
   const [viewYear, setViewYear]       = useState(() => {
-    const d = parseLocalDate(value);
+    const d = parseLocalDate(value) || parseLocalDate(maxDate);
     return d ? d.getFullYear() : new Date().getFullYear();
   });
   const [viewMonth, setViewMonth]     = useState(() => {
-    const d = parseLocalDate(value);
+    const d = parseLocalDate(value) || parseLocalDate(maxDate);
     return d ? d.getMonth() : new Date().getMonth();
   });
 
@@ -160,11 +161,11 @@ export default function DatePicker({
     return days;
   };
 
-  // Lista completa de anos — do atual até 1920, em ordem decrescente
-  // (o mais recente no topo, que é onde o usuário começa a olhar)
+  // Lista completa de anos — do ano máximo permitido (ou atual) até 1920, em ordem decrescente
+  const topYear = maxD ? Math.min(new Date().getFullYear(), maxD.getFullYear()) : new Date().getFullYear();
   const ALL_YEARS = Array.from(
-    { length: new Date().getFullYear() - 1919 },
-    (_, i) => new Date().getFullYear() - i
+    { length: Math.max(1, topYear - 1919) },
+    (_, i) => topYear - i
   );
 
   // Ao abrir o year picker, rola a lista para deixar o ano selecionado visível
@@ -265,6 +266,13 @@ export default function DatePicker({
             })}
           </div>
         </>
+      )}
+
+      {/* AVISO DE RESTRIÇÃO DE DATA */}
+      {disabledHint && (
+        <div className="dp-disabled-hint" role="note">
+          {disabledHint}
+        </div>
       )}
 
       {/* ATALHOS */}

@@ -28,6 +28,4 @@ export const mapPinsMock = [
 export const partnersMock = [
   { id: 1, nome: "Governo do Estado", logo: "https://www.sp.gov.br/statics/periodo-eleitoral/assets/images/logo-sp-governo-estado-light.svg" },
   { id: 2, nome: "Prefeitura Municipal de Agudos", logo: "https://agudos.sp.gov.br/admin/globalarq/noticia/noticia/651_366/fb60eac406c156f4bfbee0d4dc8a9a4a.png" },
-  { id: 3, nome: "Associação Comercial Integrada", logo: "https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=200&auto=format&fit=crop&q=60" },
-  { id: 4, nome: "Patrocinador Oficial Pro", logo: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=200&auto=format&fit=crop&q=60" }
 ];

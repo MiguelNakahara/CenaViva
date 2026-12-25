@@ -4,7 +4,7 @@ import { useToast } from '../../feedback/context/ToastContext';
 import { useModal } from '../../feedback/context/ModalContext';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 import api from '../../services/api';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
 
 // Ícone oficial do Google (multicolor), inline para não depender de pacote externo.
@@ -32,6 +32,13 @@ export default function Login() {
   });
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const prevRoute = location.state?.prevRoute;
+  const authNotice = location.state?.authNotice;
+  const redirectTarget =
+    typeof prevRoute === 'string' && prevRoute.startsWith('/') && !prevRoute.startsWith('//')
+      ? prevRoute
+      : '/';
 
   const toast = useToast();
   const modal = useModal();
@@ -60,7 +67,8 @@ export default function Login() {
       });
         localStorage.setItem('user', JSON.stringify(response.data.user));
         localStorage.setItem('token', response.data.token);
-        navigate('/');
+        window.dispatchEvent(new Event('auth-changed'));
+        navigate(redirectTarget, { replace: true });
       
     }catch(error){
       modal.show({
@@ -90,7 +98,8 @@ export default function Login() {
         if(response.data.authComplete) {
           localStorage.setItem('user', JSON.stringify(response.data.user));
           localStorage.setItem('token', response.data.token);
-          navigate('/');
+          window.dispatchEvent(new Event('auth-changed'));
+          navigate(redirectTarget, { replace: true });
         }else {
           navigate('/register', { state: { email: response.data.user.email, name: response.data.user.name, google_id: response.data.user.google_id, expired_at: response.data.user.expired_at } });
         }
@@ -123,7 +132,7 @@ export default function Login() {
           {logoUrl ? (
             <img src={logoUrl} alt="Logo do site" className="login-logo-img" />
           ) : (
-            <span className="logo-text">Nome ou logo</span>
+            <span className="logo-text">CenaViva</span>
           )}
         </div>
 
@@ -132,6 +141,12 @@ export default function Login() {
           <h1>Bem-vindo de volta</h1>
           <p>Acesse sua conta para gerenciar seus serviços ou explorar a cultura local.</p>
         </div>
+
+        {authNotice && (
+          <div className="auth-notice fade-in-up" role="status">
+            {authNotice}
+          </div>
+        )}
 
         {/* Formulário */}
         <form onSubmit={handleLogin} className="auth-form">

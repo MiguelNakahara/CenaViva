@@ -184,6 +184,8 @@ export default function EventsFilter({
   const sortOptions = getSortOptionsByType(typeVal);
 
   const activeFiltersCount = [
+    searchVal.trim() !== '',
+    typeVal !== 'evento',
     categoryVal && categoryVal !== 'todas',
     neighborhoodVal.trim() !== '',
     isEventType && dateVal && dateVal !== 'qualquer',

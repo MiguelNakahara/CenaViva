@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import api from "../../services/api";
+import { useModal } from "../../feedback/context/ModalContext";
 import "./ReviewForm.css";
 
 const MIN_COMMENT_LENGTH = 10;
@@ -118,13 +120,20 @@ function getLoggedUserId() {
  * Lista de avaliações com média, estrelas, comentário, fotos anexadas e exclusão própria.
  */
 export function ReviewList({ reviews = [], variant = "light", onDeleteReview }) {
+  const modal = useModal();
   const loggedUserId = getLoggedUserId();
   const [deletingId, setDeletingId] = useState(null);
   const [deleteError, setDeleteError] = useState("");
 
   async function handleDelete(reviewId) {
     if (!reviewId || deletingId !== null) return;
-    const confirmed = window.confirm("Deseja mesmo excluir esta avaliação?");
+    const confirmed = await modal.confirm({
+      type: "warning",
+      title: "Excluir avaliação?",
+      message: "Deseja mesmo excluir esta avaliação? Esta ação não pode ser desfeita.",
+      confirmLabel: "Excluir",
+      cancelLabel: "Cancelar",
+    });
     if (!confirmed) return;
 
     setDeletingId(reviewId);
@@ -265,8 +274,11 @@ export default function ReviewForm({
   subtitle = "Compartilhe sua experiência com uma nota, um comentário e fotos opcionais.",
   placeholder = "Conte como foi a sua experiência…",
   buttonLabel = "Enviar avaliação",
+  alreadyReviewed = false,
   onSuccess,
 }) {
+  const location = useLocation();
+  const isAuthenticated = Boolean(localStorage.getItem("token"));
   const baseId = useId();
   const commentId = `${baseId}-comment`;
   const fileInputId = `${baseId}-files`;
@@ -444,6 +456,38 @@ export default function ReviewForm({
       submittingRef.current = false;
       setSubmitting(false);
     }
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className={`rev-form rev-form--${variant} rev-form--notice`} role="note">
+        <p className="rev-form__subtitle">
+          Para deixar uma avaliação, é necessário entrar na sua conta.
+        </p>
+        <div>
+          <Link
+            to="/login"
+            state={{
+              prevRoute: `${location.pathname}${location.search}`,
+              authNotice: "Entre na sua conta para publicar uma avaliação.",
+            }}
+            className="btn-app btn-app--secondary"
+          >
+            Fazer login para avaliar
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (alreadyReviewed) {
+    return (
+      <div className={`rev-form rev-form--${variant} rev-form--notice`} role="status">
+        <p className="rev-form__subtitle">
+          Você já avaliou este item. Para enviar uma nova avaliação, exclua a anterior.
+        </p>
+      </div>
+    );
   }
 
   return (

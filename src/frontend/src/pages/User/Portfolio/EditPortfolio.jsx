@@ -1117,7 +1117,9 @@ export default function EditPortfolio() {
                 />
               </div>
 
-              {allSocialMedias.map((sm) => (
+              {allSocialMedias
+                .filter((sm) => String(sm?.name ?? "").trim().toLowerCase() !== "whatsapp")
+                .map((sm) => (
                 <div key={sm.id} className="epft-contact-field">
                   <label htmlFor={`social-${sm.id}`} className="epft-contact-field__label">
                     <Icon name="link" size={16} /> {sm.name}

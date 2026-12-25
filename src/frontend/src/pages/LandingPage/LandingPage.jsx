@@ -156,7 +156,10 @@ export default function LandingPage() {
             )}
 
             {!error && !loading && events.length === 0 && (
-              <EmptyCatalog onClearFilters={clearFilters} />
+              <EmptyCatalog
+                type={filters.type || filters.tipo || 'evento'}
+                onClearFilters={clearFilters}
+              />
             )}
 
             {!error && !loading && events.length > 0 && (

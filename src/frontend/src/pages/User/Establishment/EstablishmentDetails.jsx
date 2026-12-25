@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../../../services/api";
+import { useModal } from "../../../feedback/context/ModalContext";
+import { useToast } from "../../../feedback/context/ToastContext";
 import Carousel from "../../../components/Carousel";
 import EventCard from "../../LandingPage/components/EventCard";
 import ReviewForm, { ReviewList } from "../../../components/Review/ReviewForm";
@@ -801,8 +803,11 @@ function EventsCarouselSection({
 export default function EstablishmentDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const modal = useModal();
+  const toast = useToast();
 
   const [establishment, setEstablishment] = useState(null);
+  const [deletingEstablishment, setDeletingEstablishment] = useState(false);
   const [loading, setLoading] = useState(true);
   const [errorType, setErrorType] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -816,9 +821,13 @@ export default function EstablishmentDetails() {
 
   async function handleDeleteEvent(eventItem, isPast) {
     if (!eventItem?.id) return;
-    const confirmed = window.confirm(
-      `Deseja mesmo excluir o evento "${eventItem.titulo || eventItem.name || ""}"? Esta ação não pode ser desfeita.`,
-    );
+    const confirmed = await modal.confirm({
+      type: "warning",
+      title: "Excluir evento?",
+      message: `Deseja mesmo excluir o evento "${eventItem.titulo || eventItem.name || ""}"? Esta ação não pode ser desfeita.`,
+      confirmLabel: "Excluir evento",
+      cancelLabel: "Cancelar",
+    });
     if (!confirmed) return;
 
     try {
@@ -828,9 +837,43 @@ export default function EstablishmentDetails() {
         active: isPast ? prev.active : prev.active.filter((item) => item.id !== eventItem.id),
         inactive: isPast ? prev.inactive.filter((item) => item.id !== eventItem.id) : prev.inactive,
       }));
+      toast.success({ title: "Evento excluído", message: "O evento foi removido com sucesso." });
     } catch (error) {
       console.error("Erro ao excluir evento:", error);
-      window.alert(error?.response?.data?.message || "Não foi possível excluir o evento agora.");
+      toast.error({
+        title: "Erro ao excluir evento",
+        message: error?.response?.data?.message || "Não foi possível excluir o evento agora.",
+      });
+    }
+  }
+
+  async function handleDeleteEstablishment() {
+    if (!establishment?.id || deletingEstablishment) return;
+    const confirmed = await modal.confirm({
+      type: "warning",
+      title: "Excluir estabelecimento?",
+      message: `Deseja mesmo excluir "${establishment.name}"? Todos os eventos e fotos vinculados também serão removidos. Esta ação não pode ser desfeita.`,
+      confirmLabel: "Excluir estabelecimento",
+      cancelLabel: "Cancelar",
+    });
+    if (!confirmed) return;
+
+    setDeletingEstablishment(true);
+    try {
+      await api.delete(`/establishments/${establishment.id}`);
+      toast.success({
+        title: "Estabelecimento excluído",
+        message: "O estabelecimento foi removido com sucesso.",
+      });
+      navigate(LIST_PATH, { replace: true });
+    } catch (error) {
+      console.error("Erro ao excluir estabelecimento:", error);
+      toast.error({
+        title: "Erro ao excluir estabelecimento",
+        message: error?.response?.data?.message || "Não foi possível excluir o estabelecimento agora.",
+      });
+    } finally {
+      setDeletingEstablishment(false);
     }
   }
 
@@ -1173,6 +1216,13 @@ export default function EstablishmentDetails() {
                 subtitle="Deixe sua nota, comente sobre o atendimento e estrutura e anexe fotos do espaço."
                 placeholder="Como foi sua visita a este espaço cultural?"
                 buttonLabel="Enviar avaliação"
+                alreadyReviewed={
+                  user_id !== null &&
+                  Array.isArray(establishment.reviews) &&
+                  establishment.reviews.some(
+                    (r) => String(r?.reviewer_id ?? r?.user?.id ?? "") === String(user_id),
+                  )
+                }
                 onSuccess={(created) => {
                   if (!created) return;
                   setEstablishment((prev) =>
@@ -1226,6 +1276,14 @@ export default function EstablishmentDetails() {
                 <Link to={`/venues/edit/${establishment.id}`} className="btn btn-primary">
                   Editar meu Local
                 </Link>
+                <button
+                  type="button"
+                  className="det-event-delete-btn"
+                  onClick={handleDeleteEstablishment}
+                  disabled={deletingEstablishment}
+                >
+                  {deletingEstablishment ? "Excluindo…" : "Excluir estabelecimento"}
+                </button>
               </div>
             )}
           </section>

@@ -532,6 +532,7 @@ function formatReviews(list) {
 
     reviews.push({
       id: item.id ?? reviews.length,
+      authorId,
       author: String(author).trim() || "Anônimo",
       authorPhoto: avatarSource ? getFileUrl(avatarSource) : "",
       authorProfilePath,
@@ -1612,6 +1613,13 @@ export default function Portfolio() {
                 subtitle="Deixe sua nota de 1 a 5 estrelas, um comentário e anexe fotos da apresentação."
                 placeholder="Como foi trabalhar ou assistir à apresentação deste artista?"
                 buttonLabel="Enviar avaliação"
+                alreadyReviewed={
+                  user_id !== null &&
+                  Array.isArray(portfolio.reviews) &&
+                  portfolio.reviews.some(
+                    (r) => String(r?.authorId ?? "") === String(user_id),
+                  )
+                }
                 onSuccess={() => setAttempt((prev) => prev + 1)}
               />
             )}

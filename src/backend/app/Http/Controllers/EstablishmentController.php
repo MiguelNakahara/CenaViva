@@ -638,6 +638,8 @@ class EstablishmentController extends Controller
             }
         }
 
+        \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\LandingController::CACHE_KEY);
+
         return response()->json([
             'message' => 'Estabelecimento deletado com sucesso!'
         ], 200);

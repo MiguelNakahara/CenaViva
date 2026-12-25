@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../../../services/api";
+import { useModal } from "../../../feedback/context/ModalContext";
+import { useToast } from "../../../feedback/context/ToastContext";
 import Carousel from "../../../components/Carousel";
 import ReviewForm, { ReviewList } from "../../../components/Review/ReviewForm";
 import "./EstablishmentDetails.css";
@@ -415,6 +417,8 @@ const ERROR_MESSAGES = {
 export default function EventDetails() {
   const { establishmentId, eventId } = useParams();
   const navigate = useNavigate();
+  const modal = useModal();
+  const toast = useToast();
   const [eventData, setEventData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorType, setErrorType] = useState("");
@@ -642,6 +646,13 @@ export default function EventDetails() {
                 subtitle="Deixe sua nota, conte como foi sua experiência e anexe fotos do evento."
                 placeholder="O que você achou da programação, organização e estrutura do evento?"
                 buttonLabel="Enviar avaliação"
+                alreadyReviewed={
+                  userId !== null &&
+                  Array.isArray(eventData.reviews) &&
+                  eventData.reviews.some(
+                    (r) => String(r?.reviewer_id ?? r?.user?.id ?? "") === String(userId),
+                  )
+                }
                 onSuccess={(created) => {
                   if (!created) return;
                   setEventData((prev) =>
@@ -682,18 +693,28 @@ export default function EventDetails() {
                     type="button"
                     className="det-event-delete-btn"
                     onClick={async () => {
-                      const confirmed = window.confirm(
-                        `Deseja mesmo excluir o evento "${eventData.name}"? Esta ação não pode ser desfeita.`,
-                      );
+                      const confirmed = await modal.confirm({
+                        type: "warning",
+                        title: "Excluir evento?",
+                        message: `Deseja mesmo excluir o evento "${eventData.name}"? Esta ação não pode ser desfeita.`,
+                        confirmLabel: "Excluir evento",
+                        cancelLabel: "Cancelar",
+                      });
                       if (!confirmed) return;
                       try {
                         await api.delete(`/events/${eventData.id}`);
-                        navigate(backPath);
+                        toast.success({
+                          title: "Evento excluído",
+                          message: "O evento foi removido com sucesso.",
+                        });
+                        navigate(backPath, { replace: true });
                       } catch (err) {
                         console.error("Erro ao excluir evento:", err);
-                        window.alert(
-                          err?.response?.data?.message || "Não foi possível excluir o evento agora.",
-                        );
+                        toast.error({
+                          title: "Erro ao excluir evento",
+                          message:
+                            err?.response?.data?.message || "Não foi possível excluir o evento agora.",
+                        });
                       }
                     }}
                   >
