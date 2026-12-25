@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 
 class Review extends Model
@@ -15,6 +17,11 @@ class Review extends Model
         'comment',
         'rating',
     ];
+
+    protected function serializeDate(DateTimeInterface $date): string
+    {
+        return Carbon::instance($date)->utc()->toIso8601ZuluString();
+    }
 
     public function reviewable()
     {

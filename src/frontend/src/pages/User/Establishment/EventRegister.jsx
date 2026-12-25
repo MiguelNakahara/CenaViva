@@ -64,20 +64,11 @@ function toIsoWithLocalOffset(sqlDateTime) {
   const raw = String(sqlDateTime ?? "").trim();
   if (!raw) return "";
   if (/(Z|[+-]\d{2}:?\d{2})$/i.test(raw)) return raw;
-  const date = new Date(raw.replace(" ", "T"));
-  if (Number.isNaN(date.getTime())) return raw;
-  const offsetMin = -date.getTimezoneOffset();
-  const sign = offsetMin >= 0 ? "+" : "-";
-  const absMin = Math.abs(offsetMin);
-  const offH = String(Math.floor(absMin / 60)).padStart(2, "0");
-  const offM = String(absMin % 60).padStart(2, "0");
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  const hh = String(date.getHours()).padStart(2, "0");
-  const mm = String(date.getMinutes()).padStart(2, "0");
-  const ss = String(date.getSeconds()).padStart(2, "0");
-  return `${y}-${m}-${d}T${hh}:${mm}:${ss}${sign}${offH}:${offM}`;
+  const match = raw.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?/);
+  if (match) {
+    return `${match[1]}T${match[2]}:${match[3] || "00"}-03:00`;
+  }
+  return raw;
 }
 
 function toTimestamp(sqlDateTime) {

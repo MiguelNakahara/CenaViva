@@ -26,9 +26,7 @@ class Event extends Model
 
     protected function serializeDate(DateTimeInterface $date): string
     {
-        return Carbon::instance($date)
-            ->setTimezone(config('app.timezone', 'America/Sao_Paulo'))
-            ->toIso8601String();
+        return Carbon::instance($date)->utc()->toIso8601ZuluString();
     }
 
     public function establishment(){

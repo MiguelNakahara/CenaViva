@@ -25,9 +25,9 @@ class LandingController extends Controller
     public function index()
     {
         $payload = Cache::remember(self::CACHE_KEY, 15, function () {
-            $now = Carbon::now();
-            $todayStart = $now->copy()->startOfDay();
-            $todayEnd = $now->copy()->endOfDay();
+            $nowSp = Carbon::now('America/Sao_Paulo');
+            $todayStart = $nowSp->copy()->startOfDay()->utc();
+            $todayEnd = $nowSp->copy()->endOfDay()->utc();
 
             // 1) Eventos de hoje (máx. 8)
             $todayEventModels = Event::select(['id', 'establishment_id', 'name', 'description', 'value', 'start_time', 'end_time'])
@@ -141,7 +141,7 @@ class LandingController extends Controller
                 ])
                 ->withAvg('reviews', 'rating')
                 ->withCount('reviews')
-                ->where('end_time', '>=', $now)
+                ->where('end_time', '>=', Carbon::now()->utc())
                 ->orderBy('start_time', 'asc')
                 ->limit(50)
                 ->get();
@@ -358,16 +358,16 @@ class LandingController extends Controller
             }
 
             if ($date !== '' && $date !== 'qualquer') {
-                $now = Carbon::now();
+                $nowSp = Carbon::now('America/Sao_Paulo');
                 if ($date === 'hoje') {
-                    $query->where('start_time', '<=', $now->copy()->endOfDay())
-                        ->where('end_time', '>=', $now->copy()->startOfDay());
+                    $query->where('start_time', '<=', $nowSp->copy()->endOfDay()->utc())
+                        ->where('end_time', '>=', $nowSp->copy()->startOfDay()->utc());
                 } elseif ($date === 'esta-semana') {
-                    $query->where('start_time', '>=', $now->copy()->startOfDay())
-                        ->where('start_time', '<=', $now->copy()->endOfWeek());
+                    $query->where('start_time', '>=', $nowSp->copy()->startOfDay()->utc())
+                        ->where('start_time', '<=', $nowSp->copy()->endOfWeek()->utc());
                 } elseif ($date === 'este-mes') {
-                    $query->whereYear('start_time', $now->year)
-                        ->whereMonth('start_time', $now->month);
+                    $query->where('start_time', '>=', $nowSp->copy()->startOfMonth()->utc())
+                        ->where('start_time', '<=', $nowSp->copy()->endOfMonth()->utc());
                 }
             }
 
@@ -419,10 +419,10 @@ class LandingController extends Controller
             'descricao' => $this->formatSnippet($event->description),
             'imagem' => $firstImage,
             'dataHora' => $event->start_time
-                ? Carbon::parse($event->start_time)->setTimezone(config('app.timezone'))->toIso8601String()
+                ? Carbon::parse($event->start_time)->utc()->toIso8601ZuluString()
                 : '',
             'dataFim' => $event->end_time
-                ? Carbon::parse($event->end_time)->setTimezone(config('app.timezone'))->toIso8601String()
+                ? Carbon::parse($event->end_time)->utc()->toIso8601ZuluString()
                 : '',
             'preco' => $isFree
                 ? ['tipo' => 'gratuito', 'type' => 'free', 'valor' => 0]

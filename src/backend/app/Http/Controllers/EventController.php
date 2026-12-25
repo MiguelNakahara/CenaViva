@@ -102,13 +102,13 @@ class EventController extends Controller
         try {
             //Event Create
             $event = DB::transaction(function () use ($request, $eventData, $establishment, &$storedPaths) {
-                $tz = config('app.timezone', 'America/Sao_Paulo');
+                $defaultTz = 'America/Sao_Paulo';
                 $created = $establishment->events()->create([
                     'name' => $eventData['name'],
                     'description' => $eventData['description'],
                     'value' => isset($eventData['value']) && $eventData['value'] !== '' ? (float) $eventData['value'] : 0,
-                    'start_time' => Carbon::parse($eventData['start_time'], $tz)->setTimezone($tz),
-                    'end_time' => Carbon::parse($eventData['end_time'], $tz)->setTimezone($tz),
+                    'start_time' => Carbon::parse($eventData['start_time'], $defaultTz)->utc(),
+                    'end_time' => Carbon::parse($eventData['end_time'], $defaultTz)->utc(),
                 ]);
 
                 if(!empty($eventData['artists'])){
@@ -321,13 +321,13 @@ class EventController extends Controller
 
         try {
             DB::transaction(function () use ($request, $event, $eventData, $removedIds, &$pathsToDelete, &$storedPaths) {
-                $tz = config('app.timezone', 'America/Sao_Paulo');
+                $defaultTz = 'America/Sao_Paulo';
                 $event->update([
                     'name' => $eventData['name'],
                     'description' => $eventData['description'],
                     'value' => isset($eventData['value']) && $eventData['value'] !== '' ? (float) $eventData['value'] : 0,
-                    'start_time' => Carbon::parse($eventData['start_time'], $tz)->setTimezone($tz),
-                    'end_time' => Carbon::parse($eventData['end_time'], $tz)->setTimezone($tz),
+                    'start_time' => Carbon::parse($eventData['start_time'], $defaultTz)->utc(),
+                    'end_time' => Carbon::parse($eventData['end_time'], $defaultTz)->utc(),
                 ]);
 
                 if ($request->has('artists')) {

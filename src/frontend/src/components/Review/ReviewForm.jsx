@@ -39,12 +39,14 @@ function getStorageUrl(image) {
 
 function formatReviewDate(value) {
   if (!value) return "";
-  const date = new Date(value);
+  const normalized = String(value).trim().replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00");
+  const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("pt-BR", {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    timeZone: "America/Sao_Paulo",
   });
 }
 

@@ -219,7 +219,7 @@ function formatDate(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+  return date.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
 }
 
 // Converte "sim/não" que vem da API em verdadeiro/falso.

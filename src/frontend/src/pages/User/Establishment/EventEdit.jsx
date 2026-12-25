@@ -67,32 +67,29 @@ function toSqlDateTime(raw) {
   const normalized = String(raw).trim().replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00");
   const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return "";
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  const hh = String(date.getHours()).padStart(2, "0");
-  const mm = String(date.getMinutes()).padStart(2, "0");
-  return `${y}-${m}-${d} ${hh}:${mm}:00`;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  const hh = map.hour === "24" ? "00" : map.hour;
+  return `${map.year}-${map.month}-${map.day} ${hh}:${map.minute}:00`;
 }
 
 function toIsoWithLocalOffset(sqlDateTime) {
   const raw = String(sqlDateTime ?? "").trim();
   if (!raw) return "";
   if (/(Z|[+-]\d{2}:?\d{2})$/i.test(raw)) return raw;
-  const date = new Date(raw.replace(" ", "T"));
-  if (Number.isNaN(date.getTime())) return raw;
-  const offsetMin = -date.getTimezoneOffset();
-  const sign = offsetMin >= 0 ? "+" : "-";
-  const absMin = Math.abs(offsetMin);
-  const offH = String(Math.floor(absMin / 60)).padStart(2, "0");
-  const offM = String(absMin % 60).padStart(2, "0");
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  const hh = String(date.getHours()).padStart(2, "0");
-  const mm = String(date.getMinutes()).padStart(2, "0");
-  const ss = String(date.getSeconds()).padStart(2, "0");
-  return `${y}-${m}-${d}T${hh}:${mm}:${ss}${sign}${offH}:${offM}`;
+  const match = raw.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?/);
+  if (match) {
+    return `${match[1]}T${match[2]}:${match[3] || "00"}-03:00`;
+  }
+  return raw;
 }
 
 function toTimestamp(sqlDateTime) {
