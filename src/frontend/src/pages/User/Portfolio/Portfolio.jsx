@@ -1393,6 +1393,7 @@ export default function Portfolio() {
   const [attempt, setAttempt] = useState(0); // aumenta a cada "Tentar novamente"
   const [user_id, setUserId] = useState(null); // id do usuário logado
   const [portfolio_id, setPortfolioId] = useState(null); // id do portfólio carregado
+  const [showAllCategories, setShowAllCategories] = useState(false);
 
   // Busca o portfólio na API quando a página abre (ou quando o id muda).
   useEffect(() => {
@@ -1755,9 +1756,27 @@ export default function Portfolio() {
                 </Badge>
               )}
 
-              {loadedPortfolio.categories.map((category) => (
+              {(showAllCategories
+                ? loadedPortfolio.categories
+                : loadedPortfolio.categories.slice(0, 5)
+              ).map((category) => (
                 <Badge key={category} label="Categoria" title={category} />
               ))}
+
+              {loadedPortfolio.categories.length > 5 && (
+                <li className="pft-badge pft-badge--toggle">
+                  <button
+                    type="button"
+                    className="pft-categories-toggle"
+                    aria-expanded={showAllCategories}
+                    onClick={() => setShowAllCategories((prev) => !prev)}
+                  >
+                    {showAllCategories
+                      ? "Mostrar menos"
+                      : `Mostrar mais (+${loadedPortfolio.categories.length - 5})`}
+                  </button>
+                </li>
+              )}
             </ul>
           )}
         </div>

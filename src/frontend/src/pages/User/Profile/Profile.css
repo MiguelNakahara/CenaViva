@@ -458,6 +458,21 @@
   border-radius: 999px;
 }
 
+.prf-tag--toggle {
+  font-family: inherit;
+  font-weight: 700;
+  color: var(--color-dark);
+  background: var(--color-white);
+  border: 1px solid #d4d4d4;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.prf-tag--toggle:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary-hover);
+}
+
 
 /* --------------------------------------------------------------------------
    5. LISTA DE ESTABELECIMENTOS (DONO)

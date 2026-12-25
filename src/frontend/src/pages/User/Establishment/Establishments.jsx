@@ -396,9 +396,11 @@ function Gallery({ images, name }) {
   );
 }
 
+const CATEGORY_LIMIT = 5;
 const INFRA_LIMIT = 5;
 
 function EstablishmentCard({ data }) {
+  const [showAllCategories, setShowAllCategories] = useState(false);
   const [showAllInfra, setShowAllInfra] = useState(false);
 
   const { id, name, tone, statusLabel, capacityLabel, address, categories } = data;
@@ -406,6 +408,8 @@ function EstablishmentCard({ data }) {
 
   const titleId = `est-${id}-title`;
   const infraId = `est-${id}-infra`;
+  const hiddenCategories = categories.length - CATEGORY_LIMIT;
+  const categoriesToShow = showAllCategories ? categories : categories.slice(0, CATEGORY_LIMIT);
   const hiddenInfra = infrastructures.length - INFRA_LIMIT;
   const infraToShow = showAllInfra ? infrastructures : infrastructures.slice(0, INFRA_LIMIT);
   const note = STATUS_META[tone].note;
@@ -436,11 +440,28 @@ function EstablishmentCard({ data }) {
 
         {categories.length > 0 && (
           <ul className="est-tags" aria-label="Categorias">
-            {categories.map((category) => (
+            {categoriesToShow.map((category) => (
               <li key={category} className="est-tag">
                 {category}
               </li>
             ))}
+            {hiddenCategories > 0 && (
+              <li>
+                <button
+                  type="button"
+                  className="est-chip est-chip--button"
+                  aria-expanded={showAllCategories}
+                  aria-label={
+                    showAllCategories
+                      ? "Mostrar menos categorias"
+                      : `Mostrar mais ${hiddenCategories} categorias`
+                  }
+                  onClick={() => setShowAllCategories((open) => !open)}
+                >
+                  {showAllCategories ? "Mostrar menos" : `Mostrar mais (+${hiddenCategories})`}
+                </button>
+              </li>
+            )}
           </ul>
         )}
 
@@ -487,7 +508,7 @@ function EstablishmentCard({ data }) {
                     }
                     onClick={() => setShowAllInfra((open) => !open)}
                   >
-                    {showAllInfra ? "Mostrar menos" : `+${hiddenInfra}`}
+                    {showAllInfra ? "Mostrar menos" : `Mostrar mais (+${hiddenInfra})`}
                   </button>
                 </li>
               )}

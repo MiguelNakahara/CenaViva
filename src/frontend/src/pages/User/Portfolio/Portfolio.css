@@ -216,6 +216,24 @@
   gap: 6px;
 }
 
+.pft-categories-toggle {
+  padding: 8px 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pft-text);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pft-categories-toggle:hover {
+  background: rgba(255, 107, 53, 0.2);
+  border-color: var(--color-primary);
+}
+
 .pft-laurel {
   flex: none;
   width: 26px;

@@ -810,6 +810,8 @@ export default function EstablishmentDetails() {
 
   const [establishment, setEstablishment] = useState(null);
   const [deletingEstablishment, setDeletingEstablishment] = useState(false);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const [showAllInfra, setShowAllInfra] = useState(false);
   const [loading, setLoading] = useState(true);
   const [errorType, setErrorType] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -1044,11 +1046,28 @@ export default function EstablishmentDetails() {
                     <span className="det-muted">Nenhuma categoria informada</span>
                   )}
                   <ul className="det-tags">
-                    {establishment.categories.map((category) => (
+                    {(showAllCategories
+                      ? establishment.categories
+                      : establishment.categories.slice(0, 5)
+                    ).map((category) => (
                       <li key={category} className="det-tag">
                         {category}
                       </li>
                     ))}
+                    {establishment.categories.length > 5 && (
+                      <li>
+                        <button
+                          type="button"
+                          className="det-tag det-tag--toggle"
+                          aria-expanded={showAllCategories}
+                          onClick={() => setShowAllCategories((prev) => !prev)}
+                        >
+                          {showAllCategories
+                            ? "Mostrar menos"
+                            : `Mostrar mais (+${establishment.categories.length - 5})`}
+                        </button>
+                      </li>
+                    )}
                   </ul>
                 </dd>
               </div>
@@ -1063,11 +1082,28 @@ export default function EstablishmentDetails() {
               <p className="det-muted">Nenhum item de infraestrutura cadastrado.</p>
             )}
             <ul className="det-chips">
-              {establishment.infrastructures.map((item) => (
+              {(showAllInfra
+                ? establishment.infrastructures
+                : establishment.infrastructures.slice(0, 5)
+              ).map((item) => (
                 <li key={item} className="det-chip">
                   {item}
                 </li>
               ))}
+              {establishment.infrastructures.length > 5 && (
+                <li>
+                  <button
+                    type="button"
+                    className="det-chip det-chip--toggle"
+                    aria-expanded={showAllInfra}
+                    onClick={() => setShowAllInfra((prev) => !prev)}
+                  >
+                    {showAllInfra
+                      ? "Mostrar menos"
+                      : `Mostrar mais (+${establishment.infrastructures.length - 5})`}
+                  </button>
+                </li>
+              )}
             </ul>
           </section>
 

@@ -488,6 +488,7 @@ function OwnerEstablishments({ userId }) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0); // aumenta a cada "Tentar novamente"
+  const [showAllCategories, setShowAllCategories] = useState(false);
 
   useEffect(() => {
     // Se o usuário sair da página antes da resposta chegar, ignoramos a resposta.
@@ -883,6 +884,7 @@ export default function Profile() {
   const [loading, setLoading] = useState(true); // true enquanto busca na API
   const [requestError, setRequestError] = useState(""); // "" = sem erro
   const [attempt, setAttempt] = useState(0); // aumenta a cada "Tentar novamente"
+  const [showAllCategories, setShowAllCategories] = useState(false);
 
   // Busca o perfil na API quando a página abre.
   useEffect(() => {
@@ -1055,11 +1057,28 @@ export default function Profile() {
 
                 {profile.categories.length === 0 && <p className="prf-muted">Nenhuma categoria informada.</p>}
                 <ul className="prf-tags">
-                  {profile.categories.map((category) => (
+                  {(showAllCategories
+                    ? profile.categories
+                    : profile.categories.slice(0, 5)
+                  ).map((category) => (
                     <li key={category} className="prf-tag">
                       {category}
                     </li>
                   ))}
+                  {profile.categories.length > 5 && (
+                    <li>
+                      <button
+                        type="button"
+                        className="prf-tag prf-tag--toggle"
+                        aria-expanded={showAllCategories}
+                        onClick={() => setShowAllCategories((prev) => !prev)}
+                      >
+                        {showAllCategories
+                          ? "Mostrar menos"
+                          : `Mostrar mais (+${profile.categories.length - 5})`}
+                      </button>
+                    </li>
+                  )}
                 </ul>
               </section>
 
