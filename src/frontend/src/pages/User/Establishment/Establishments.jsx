@@ -637,7 +637,11 @@ export default function Establishments() {
         icon="home"
         title="Nenhum estabelecimento cadastrado"
         text="Quando você cadastrar um espaço, ele aparece aqui junto com o status da análise dos documentos."
-      />
+      >
+        <Link to="/venues/register" className="btn btn-primary">
+          Cadastrar estabelecimento
+        </Link>
+      </StatePanel>
     );
   } else if (visible.length === 0) {
     content = (
@@ -666,9 +670,14 @@ export default function Establishments() {
   return (
     <div className="est-page">
       <header className="est-hero">
-        <div className="est-container">
-          <h1>Meus estabelecimentos</h1>
-          <p>Veja como seus espaços aparecem na plataforma e acompanhe a análise de cada cadastro.</p>
+        <div className="est-container" style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "16px" }}>
+          <div>
+            <h1>Meus estabelecimentos</h1>
+            <p>Veja como seus espaços aparecem na plataforma e acompanhe a análise de cada cadastro.</p>
+          </div>
+          <Link to="/venues/register" className="btn btn-primary">
+            Cadastrar estabelecimento
+          </Link>
         </div>
       </header>
 

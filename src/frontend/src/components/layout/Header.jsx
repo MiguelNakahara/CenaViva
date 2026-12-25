@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./Header.css";
 import { FaUserCircle } from 'react-icons/fa';
-import { FaBars, FaXmark, FaGear, FaRightFromBracket, FaChevronDown, FaShieldHalved } from 'react-icons/fa6';
+import { FaBars, FaXmark, FaGear, FaRightFromBracket, FaChevronDown, FaShieldHalved, FaPlus } from 'react-icons/fa6';
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useModal } from "../../feedback/context/ModalContext";
 import { useToast } from "../../feedback/context/ToastContext";
@@ -198,6 +198,9 @@ export default function Header() {
                 )}
                 <Link to="/profile" className="profile-dropdown-item" onClick={() => setIsProfileDropdownOpen(false)}>
                   <FaUserCircle /> Meu perfil
+                </Link>
+                <Link to="/venues/register" className="profile-dropdown-item" onClick={() => setIsProfileDropdownOpen(false)}>
+                  <FaPlus /> Cadastrar estabelecimento
                 </Link>
                 <Link to="/settings" className="profile-dropdown-item" onClick={() => setIsProfileDropdownOpen(false)}>
                   <FaGear /> Configurações

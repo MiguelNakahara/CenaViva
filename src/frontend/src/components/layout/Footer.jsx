@@ -24,7 +24,7 @@ export default function Footer() {
           <ul>
             <li><Link to="/">Home</Link></li>
             <li><Link to="/about-us">Sobre Nós</Link></li>
-            <li><Link to="/register">Anunciar</Link></li>
+            <li><Link to="/venues/register">Anunciar</Link></li>
           </ul>
         </div>
 
