@@ -354,7 +354,9 @@ function formatAddress(rawAddress) {
   }
 
   const number = address.number ?? address.pivot?.number;
-  const complement = address.complement ?? address.pivot?.complement;
+  const rawComplement = String(address.complement ?? address.pivot?.complement ?? "").trim();
+  const isCepRange = /^(de\s+\d+|at[eé]\s+\d+|lado\s+(par|[ií]mpar)|-\s*at[eé]|-\s*de\s+\d+)/i.test(rawComplement);
+  const complement = isCepRange ? "" : rawComplement;
   const streetWithNumber = [address.street, number, complement].filter(Boolean).join(", ");
   const neighborhood = address.neighborhood;
   const stateVal = address.abbreviation_state || address.state;

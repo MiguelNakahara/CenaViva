@@ -1253,15 +1253,14 @@ export default function EstablishmentEdit() {
       const neighborhood = String(data.bairro ?? "").trim();
       const city = String(data.localidade ?? "").trim();
       const state = findStateCode(data.uf);
-      const complement = String(data.complemento ?? "").trim();
 
+      // Não preenche complemento com data.complemento do ViaCEP (faixa de numeração do CEP, ex.: "de 612 a 1510")
       setForm((current) => ({
         ...current,
         street,
         neighborhood,
         city,
         state,
-        complement: current.complement || complement,
       }));
       setErrors((current) => ({
         ...current,
