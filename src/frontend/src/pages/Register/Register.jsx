@@ -349,15 +349,22 @@ export default function Register() {
       const neighborhood = data.bairro || '';
       const state = data.estado || uf;
 
-      // Preenche imediatamente o endereço sem esperar a geocodificação
+      // Preenche o que o ViaCEP retornar (preservando preenchimento manual em CEPs gerais sem rua/bairro)
       setFormData(prev => ({
         ...prev,
-        street,
-        neighborhood,
-        city,
-        state,
-        abbreviation_state: uf,
+        street: street || prev.street,
+        neighborhood: neighborhood || prev.neighborhood,
+        city: city || prev.city,
+        state: state || prev.state,
+        abbreviation_state: uf || prev.abbreviation_state,
       }));
+
+      if (!street || !neighborhood) {
+        toast.warning({
+          title: 'CEP geral encontrado',
+          message: 'Este CEP não retornou rua ou bairro automaticamente. Preencha os campos manualmente para continuar.',
+        });
+      }
 
       // Geocodificação complementar com timeout curto (não trava o usuário)
       let lat = -23.5505;
@@ -600,16 +607,27 @@ export default function Register() {
       }
     }
     if(step===3){
-
-      if(formData.postal_code.length!=9){
+      const cleanPostal = String(formData.postal_code || '').replace(/\D/g, '');
+      if(cleanPostal.length !== 8){
         toast.warning({
           title: 'CEP Inválido!',
-          message: 'Verifique o CEP e tente novamente!'
-        })
+          message: 'Informe um CEP válido com 8 dígitos.'
+        });
         return false;
       }
-      if(error == 'cep'){
-        toast.warning({ title: 'CEP Inválido', message: 'Endereço não encontrado.' });
+
+      const missing = [];
+      if (!String(formData.street || '').trim()) missing.push('Rua / Logradouro');
+      if (userType !== 'customer' && !String(formData.number || '').trim()) missing.push('Número');
+      if (!String(formData.neighborhood || '').trim()) missing.push('Bairro');
+      if (!String(formData.city || '').trim()) missing.push('Cidade');
+      if (!String(formData.state || formData.abbreviation_state || '').trim()) missing.push('Estado / UF');
+
+      if (missing.length > 0) {
+        toast.warning({
+          title: 'Endereço incompleto',
+          message: `Preencha manualmente os seguintes campos para continuar: ${missing.join(', ')}.`,
+        });
         return false;
       }
     }
@@ -726,6 +744,9 @@ export default function Register() {
       dataToSend.append('accepted_terms', formData.accepted_terms ? '1' : '0');
 
       dataToSend.append('postal_code', cleanPostalCode);
+      if (!String(formData.abbreviation_state || '').trim() && String(formData.state || '').trim()) {
+        dataToSend.set('abbreviation_state', String(formData.state).trim().slice(0, 2).toUpperCase());
+      }
       dataToSend.append('cpf', cleanCpf);
       dataToSend.append('cnpj', cleanCnpj);
       dataToSend.append('comercial_phone', cleanComercialPhone);
@@ -997,20 +1018,20 @@ export default function Register() {
               
               <div className="input-row">
                 <div className="input-block"><label>CEP</label><input type="text" name="postal_code" value={formData.postal_code} onChange={handleChange} placeholder="00000-000" maxLength="9" required /></div>
-                <div className="input-block"><label>Estado</label><input type="text" name="state" value={formData.state} onChange={handleChange} readOnly={error !== 'cep'} className={error !== 'cep' ? 'input-readonly' : ''} placeholder={isFetchingCep ? 'Buscando...' : 'UF'} required /></div>
+                <div className="input-block"><label>Estado</label><input type="text" name="state" value={formData.state} onChange={handleChange} placeholder={isFetchingCep ? 'Buscando...' : 'UF'} required /></div>
               </div>
 
               <div className="input-row">
-                <div className="input-block flex-2"><label>Rua / Logradouro</label><input type="text" name="street" value={formData.street} onChange={handleChange} readOnly={error !== 'cep'} className={error !== 'cep' ? 'input-readonly' : ''} placeholder={isFetchingCep ? 'Buscando rua...' : 'Rua / Logradouro'} required /></div>
+                <div className="input-block flex-2"><label>Rua / Logradouro</label><input type="text" name="street" value={formData.street} onChange={handleChange} placeholder={isFetchingCep ? 'Buscando rua...' : 'Rua / Logradouro'} required /></div>
                 {userType != 'customer' ? (<div className="input-block flex-1"><label>Número</label><input type="text" name="number" value={formData.number} onChange={handleChange} placeholder="Ex: 123" required /></div>) : ''}
               </div>
 
               <div className="input-row">
-                <div className="input-block flex-1"><label>Bairro</label><input type="text" name="neighborhood" value={formData.neighborhood} onChange={handleChange} readOnly={error !== 'cep'} className={error !== 'cep' ? 'input-readonly' : ''} placeholder={isFetchingCep ? 'Buscando...' : 'Bairro'} required /></div>
+                <div className="input-block flex-1"><label>Bairro</label><input type="text" name="neighborhood" value={formData.neighborhood} onChange={handleChange} placeholder={isFetchingCep ? 'Buscando...' : 'Bairro'} required /></div>
                 {userType != 'customer' ? (<div className="input-block flex-1"><label>Complemento</label><input type="text" name="complement" value={formData.complement} onChange={handleChange} placeholder="Sala, Bloco, Galpão..." /></div>) : '' }
               </div>
 
-              <div className="input-block"><label>Cidade</label><input type="text" name="city" value={formData.city} onChange={handleChange} readOnly={error !== 'cep'} className={error !== 'cep' ? 'input-readonly' : ''} placeholder={isFetchingCep ? 'Buscando...' : 'Cidade'} required /></div>
+              <div className="input-block"><label>Cidade</label><input type="text" name="city" value={formData.city} onChange={handleChange} placeholder={isFetchingCep ? 'Buscando...' : 'Cidade'} required /></div>
 
               {/* MAPA COM CORREÇÃO DE ALTURA E GATILHO DE RESIZE */}
               { userType === 'venue' && (
