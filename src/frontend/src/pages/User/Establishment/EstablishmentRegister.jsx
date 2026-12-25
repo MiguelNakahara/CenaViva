@@ -925,7 +925,9 @@ export default function EstablishmentRegister() {
 
   const categoryOptions = lists.categories.items;
   const infrastructureOptions = lists.infrastructures.items;
-  const socialOptions = lists.socialMedias.items;
+  const socialOptions = lists.socialMedias.items.filter(
+    (item) => String(item?.name ?? "").trim().toLowerCase() !== "whatsapp",
+  );
 
   // Chamada sempre que a pessoa muda alguma coisa.
   function markChanged() {

@@ -1146,7 +1146,9 @@ export default function EstablishmentEdit() {
   // Opções exibidas: lista completa + o que o estabelecimento já tem.
   const categoryOptions = mergeOptions(lists.categories.items, original?.selected.categories ?? []);
   const infrastructureOptions = mergeOptions(lists.infrastructures.items, original?.selected.infrastructures ?? []);
-  const socialOptions = mergeOptions(lists.socialMedias.items, original?.selected.socialMedias ?? []);
+  const socialOptions = mergeOptions(lists.socialMedias.items, original?.selected.socialMedias ?? []).filter(
+    (item) => String(item?.name ?? "").trim().toLowerCase() !== "whatsapp",
+  );
 
   // Chamada sempre que a pessoa muda alguma coisa.
   function markChanged() {

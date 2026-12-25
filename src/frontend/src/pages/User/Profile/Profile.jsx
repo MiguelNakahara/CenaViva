@@ -320,7 +320,11 @@ function formatAddress(rawAddress) {
   if (!address) return { lines: [], cityAndState: "" };
   if (typeof address === "string") return { lines: [address], cityAndState: "" };
 
-  const street = [address.street, address.number, address.complement].filter(Boolean).join(", ");
+  const number = address.number ?? address.pivot?.number;
+  const rawComplement = String(address.complement ?? address.pivot?.complement ?? "").trim();
+  const isCepRange = /^(de\s+\d+|at[eé]\s+\d+|lado\s+(par|[ií]mpar)|-\s*at[eé]|-\s*de\s+\d+)/i.test(rawComplement);
+  const complement = isCepRange ? "" : rawComplement;
+  const street = [address.street, number, complement].filter(Boolean).join(", ");
   const cityAndState = [address.city, address.state].filter(Boolean).join(" - ");
   const rawPostal = address.postal_code ?? address.zip_code;
   let zipCode = "";
