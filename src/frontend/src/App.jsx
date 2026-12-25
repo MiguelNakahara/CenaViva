@@ -1,5 +1,5 @@
 import "./App.css";
-import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Footer from "./components/layout/Footer";
 import Header from "./components/layout/Header";
 
@@ -38,6 +38,35 @@ import AdminUsers from "./pages/Admin/AdminUsers";
 import AdminCatalogs from "./pages/Admin/AdminCatalogs";
 import AdminSettings from "./pages/Admin/AdminSettings";
 import { SiteSettingsProvider } from "./context/SiteSettingsContext";
+import isLogged from "./components/utils/isLogged";
+
+function EditPortfolioRedirect() {
+  if (!isLogged()) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{
+          prevRoute: "/portfolios/edit",
+          authNotice: "Entre na sua conta para editar o seu portfólio.",
+        }}
+      />
+    );
+  }
+
+  let userId = null;
+  try {
+    userId = JSON.parse(localStorage.getItem("user") || "null")?.id ?? null;
+  } catch {
+    userId = null;
+  }
+
+  if (userId) {
+    return <Navigate to={`/portfolios/edit/${userId}`} replace />;
+  }
+
+  return <Navigate to="/profile" replace />;
+}
 
 function AppShell() {
   const location = useLocation();
@@ -52,6 +81,8 @@ function AppShell() {
       <Route path="/terms-of-use" element={<PrivacyTerms mode="terms" />} />
       <Route path="/privacy" element={<PrivacyTerms mode="privacy" />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      {/* Redireciona /portfolios/edit (sem id) antes da rota dinâmica /portfolios/:id */}
+      <Route path="/portfolios/edit" element={<EditPortfolioRedirect />} />
       {/* Portfólios e currículos abertos a visitantes e contratantes */}
       <Route path="/portfolios/:id" element={<Portfolio />} />
 
