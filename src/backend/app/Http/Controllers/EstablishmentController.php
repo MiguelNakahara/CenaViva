@@ -184,8 +184,9 @@ class EstablishmentController extends Controller
                 ]);
 
                 // Endereço e coordenadas
+                $postalCodeKey = (int) $postalCode;
                 $cep = Address::firstOrCreate(
-                    ['postal_code' => (int) $postalCode],
+                    ['postal_code' => $postalCodeKey],
                     [
                         'street' => $validated['street'] ?? '',
                         'neighborhood' => $validated['neighborhood'] ?? '',
@@ -197,7 +198,7 @@ class EstablishmentController extends Controller
 
                 $numberDigits = preg_replace('/\D/', '', $validated['number']);
                 $created->address()->sync([
-                    $cep->postal_code => [
+                    $postalCodeKey => [
                         'number' => $numberDigits !== '' ? (int) $numberDigits : null,
                         'complement' => !empty($validated['complement']) ? $validated['complement'] : null,
                         'lat' => (float) $validated['lat'],
@@ -488,7 +489,7 @@ class EstablishmentController extends Controller
                     $lng = isset($validated['lng']) && $validated['lng'] !== '' ? (float) $validated['lng'] : null;
 
                     $establishment->address()->sync([
-                        $address->postal_code => [
+                        $postalCodeKey => [
                             'number' => $numberDigits !== '' ? (int) $numberDigits : null,
                             'complement' => !empty($validated['complement']) ? $validated['complement'] : null,
                             'lat' => $lat,

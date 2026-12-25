@@ -331,7 +331,7 @@ function formatProfileForForm(responseData) {
   };
 }
 
-function buildFormData(form, { hasBusinessData, isArtist, categoriesTouched, photoFile }) {
+function buildFormData(form, initialForm, { hasBusinessData, isArtist, categoriesTouched, photoFile }) {
   const data = new FormData();
   data.append("_method", "PUT");
 
@@ -346,13 +346,23 @@ function buildFormData(form, { hasBusinessData, isArtist, categoriesTouched, pho
   }
 
   if (isArtist) {
-    data.append("address[street]", form.street.trim());
-    data.append("address[number]", form.number.trim());
-    data.append("address[complement]", form.complement.trim());
-    data.append("address[neighborhood]", form.neighborhood.trim());
-    data.append("address[city]", form.city.trim());
-    data.append("address[state]", form.state);
-    data.append("address[zip_code]", onlyDigits(form.zipCode));
+    const addressKeys = ["street", "number", "complement", "neighborhood", "city", "state", "zipCode"];
+    const addressChanged = addressKeys.some(
+      (key) => String(form[key] ?? "").trim() !== String(initialForm?.[key] ?? "").trim(),
+    );
+    const hasAddressData =
+      onlyDigits(form.zipCode).length === 8 ||
+      Boolean(form.street.trim() || form.city.trim() || form.neighborhood.trim() || form.state);
+
+    if (addressChanged && hasAddressData) {
+      if (form.street.trim()) data.append("address[street]", form.street.trim());
+      if (form.number.trim()) data.append("address[number]", form.number.trim());
+      if (form.complement.trim()) data.append("address[complement]", form.complement.trim());
+      if (form.neighborhood.trim()) data.append("address[neighborhood]", form.neighborhood.trim());
+      if (form.city.trim()) data.append("address[city]", form.city.trim());
+      if (form.state) data.append("address[state]", form.state);
+      if (onlyDigits(form.zipCode).length === 8) data.append("address[zip_code]", onlyDigits(form.zipCode));
+    }
 
     if (categoriesTouched) {
       for (const id of form.categoryIds) data.append("categories[]", id);
@@ -818,7 +828,7 @@ export default function EditProfile() {
     setSubmitting(true);
 
     try {
-      const response = await api.post(getUpdateProfileUrl(userId), buildFormData(form, options));
+      const response = await api.post(getUpdateProfileUrl(userId), buildFormData(form, initialForm, options));
 
       const updated = formatProfileForForm(response.data);
       if (updated) {

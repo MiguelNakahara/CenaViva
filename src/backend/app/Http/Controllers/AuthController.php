@@ -169,8 +169,10 @@ class AuthController extends Controller
                     'user_agent' => substr((string) $request->userAgent(), 0, 512),
                 ]);
 
+                $postalCodeKey = (int) preg_replace('/\D/', '', (string) $address['postal_code']);
+                $address['postal_code'] = $postalCodeKey;
                 $cep = Address::firstOrCreate([
-                    'postal_code' => $address['postal_code']
+                    'postal_code' => $postalCodeKey
                     ], $address);
 
 
@@ -178,7 +180,7 @@ class AuthController extends Controller
 
                 if($userType != 'venue'){
                         $user->address()->sync([
-                        $cep->postal_code => [
+                        $postalCodeKey => [
                             'number' => $request->input('number'),
                             'complement' => $request->input('complement'),
                             'lat' => $request->input('lat'),
@@ -203,7 +205,7 @@ class AuthController extends Controller
                     // Add Address //
 
                     $establishment->address()->sync([
-                        $cep->postal_code => [
+                        $postalCodeKey => [
                             'number' => $request->input('number'),
                             'complement' => $request->input('complement'),
                             'lat' => $request->input('lat'),

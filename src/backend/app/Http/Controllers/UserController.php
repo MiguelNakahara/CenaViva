@@ -248,30 +248,66 @@ class UserController extends Controller
 
         if ($request->has('address') && is_array($request->input('address'))) {
             $addr = $request->input('address');
-            $postalCode = preg_replace('/\D/', '', (string) ($addr['zip_code'] ?? ''));
+            $existingAddress = $user->address()->first();
+            $existingPivot = $existingAddress?->pivot;
 
-            if (!empty($postalCode)) {
-                $address = Address::updateOrCreate(
-                    ['postal_code' => $postalCode],
+            $incomingPostal = preg_replace('/\D/', '', (string) ($addr['zip_code'] ?? ''));
+            $postalCode = $incomingPostal !== ''
+                ? $incomingPostal
+                : preg_replace('/\D/', '', (string) ($existingAddress?->postal_code ?? ''));
+
+            if ($postalCode !== '') {
+                $postalCodeKey = (int) $postalCode;
+                $targetAddress = Address::find($postalCodeKey);
+
+                $incomingStreet = trim((string) ($addr['street'] ?? ''));
+                $incomingNeighborhood = trim((string) ($addr['neighborhood'] ?? ''));
+                $incomingCity = trim((string) ($addr['city'] ?? ''));
+                $incomingState = strtoupper(trim((string) ($addr['state'] ?? '')));
+
+                $street = $incomingStreet !== '' ? $incomingStreet : ($targetAddress?->street ?? $existingAddress?->street ?? '');
+                $neighborhood = $incomingNeighborhood !== '' ? $incomingNeighborhood : ($targetAddress?->neighborhood ?? $existingAddress?->neighborhood ?? '');
+                $city = $incomingCity !== '' ? $incomingCity : ($targetAddress?->city ?? $existingAddress?->city ?? '');
+                $abbrState = $incomingState !== ''
+                    ? substr($incomingState, 0, 2)
+                    : ($targetAddress?->abbreviation_state ?? $existingAddress?->abbreviation_state ?? 'SP');
+                $fullState = ($targetAddress && strlen((string) $targetAddress->state) > 2 && $abbrState === $targetAddress->abbreviation_state)
+                    ? $targetAddress->state
+                    : ($incomingState !== '' ? $abbrState : ($targetAddress?->state ?? $existingAddress?->state ?? $abbrState));
+
+                Address::updateOrCreate(
+                    ['postal_code' => $postalCodeKey],
                     [
-                        'street' => $addr['street'] ?? '',
-                        'neighborhood' => $addr['neighborhood'] ?? '',
-                        'city' => $addr['city'] ?? '',
-                        'abbreviation_state' => strtoupper($addr['state'] ?? 'SP'),
-                        'state' => strtoupper($addr['state'] ?? 'SP'),
+                        'street' => $street,
+                        'neighborhood' => $neighborhood,
+                        'city' => $city,
+                        'abbreviation_state' => $abbrState,
+                        'state' => $fullState,
                     ]
                 );
 
-                $numDigits = preg_replace('/\D/', '', (string) ($addr['number'] ?? ''));
-                $existingPivot = $user->address()->first()?->pivot;
+                $hasNumber = array_key_exists('number', $addr) && trim((string) $addr['number']) !== '';
+                $numDigits = $hasNumber ? preg_replace('/\D/', '', (string) $addr['number']) : '';
+                $number = $hasNumber && $numDigits !== '' ? (int) $numDigits : $existingPivot?->number;
 
+                $hasComplement = array_key_exists('complement', $addr) && trim((string) $addr['complement']) !== '';
+                $complement = $hasComplement ? trim((string) $addr['complement']) : $existingPivot?->complement;
+
+                $lat = array_key_exists('lat', $addr) && $addr['lat'] !== null && $addr['lat'] !== ''
+                    ? (float) $addr['lat']
+                    : $existingPivot?->lat;
+                $lng = array_key_exists('lng', $addr) && $addr['lng'] !== null && $addr['lng'] !== ''
+                    ? (float) $addr['lng']
+                    : $existingPivot?->lng;
+
+                // Usa chave inteira para evitar detach silencioso no sync() com CEPs iniciados em 0
                 $user->address()->sync([
-                    $address->postal_code => [
-                        'number' => !empty($numDigits) ? (int) $numDigits : null,
-                        'complement' => $addr['complement'] ?? null,
-                        'lat' => $addr['lat'] ?? $existingPivot?->lat ?? null,
-                        'lng' => $addr['lng'] ?? $existingPivot?->lng ?? null,
-                    ]
+                    $postalCodeKey => [
+                        'number' => $number,
+                        'complement' => $complement,
+                        'lat' => $lat,
+                        'lng' => $lng,
+                    ],
                 ]);
             }
         }
