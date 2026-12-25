@@ -1,13 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import SiteLogo from "../../components/SiteLogo/SiteLogo";
 import api from "../../services/api";
 import "./Login.css";
 
 export default function ForgotPassword() {
-  const { settings, resolveImage } = useSiteSettings();
-  const logoUrl = resolveImage(settings.site_logo);
-
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,11 +44,7 @@ export default function ForgotPassword() {
           <Link to="/login" className="btn-back" style={{ textDecoration: "none" }}>
             <span className="icon-arrow"></span> Voltar
           </Link>
-          {logoUrl ? (
-            <img src={logoUrl} alt="Logo CenaViva" className="login-logo-img" />
-          ) : (
-            <span className="logo-text">CenaViva</span>
-          )}
+          <SiteLogo imgClassName="login-logo-img" fallbackClassName="logo-text" />
         </div>
 
         <div className="auth-content fade-in-up">

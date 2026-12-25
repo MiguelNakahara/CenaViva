@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import './Login.css';
 import { useToast } from '../../feedback/context/ToastContext';
 import { useModal } from '../../feedback/context/ModalContext';
-import { useSiteSettings } from '../../context/SiteSettingsContext';
+import SiteLogo from '../../components/SiteLogo/SiteLogo';
 import api from '../../services/api';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
@@ -42,8 +42,6 @@ export default function Login() {
 
   const toast = useToast();
   const modal = useModal();
-  const { settings, resolveImage } = useSiteSettings();
-  const logoUrl = resolveImage(settings.site_logo);
 
   // Controla o estado de carregamento do botão de login, dando feedback visual
   // imediato ao usuário em vez do botão parecer "travado" durante a requisição.
@@ -129,11 +127,7 @@ export default function Login() {
           <button type="button" className="btn-back" onClick={() => window.history.back()}>
             <span className="icon-arrow"></span> Voltar
           </button>
-          {logoUrl ? (
-            <img src={logoUrl} alt="Logo do site" className="login-logo-img" />
-          ) : (
-            <span className="logo-text">CenaViva</span>
-          )}
+          <SiteLogo imgClassName="login-logo-img" fallbackClassName="logo-text" />
         </div>
 
         {/* Títulos */}

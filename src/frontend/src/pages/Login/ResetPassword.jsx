@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import SiteLogo from "../../components/SiteLogo/SiteLogo";
 import { useToast } from "../../feedback/context/ToastContext";
 import api from "../../services/api";
 import "./Login.css";
@@ -9,8 +9,6 @@ export default function ResetPassword() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const { settings, resolveImage } = useSiteSettings();
-  const logoUrl = resolveImage(settings.site_logo);
 
   const token = searchParams.get("token") || "";
   const initialEmail = searchParams.get("email") || "";
@@ -76,11 +74,7 @@ export default function ResetPassword() {
           <Link to="/login" className="btn-back" style={{ textDecoration: "none" }}>
             <span className="icon-arrow"></span> Voltar
           </Link>
-          {logoUrl ? (
-            <img src={logoUrl} alt="Logo CenaViva" className="login-logo-img" />
-          ) : (
-            <span className="logo-text">CenaViva</span>
-          )}
+          <SiteLogo imgClassName="login-logo-img" fallbackClassName="logo-text" />
         </div>
 
         <div className="auth-content fade-in-up">

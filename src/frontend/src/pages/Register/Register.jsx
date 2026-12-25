@@ -22,7 +22,7 @@ import api from '../../services/api';
 import { formatDocument } from '../../components/utils/documents';
 import { useModal } from '../../feedback/context/ModalContext';
 import { useToast } from '../../feedback/context/ToastContext';
-import { useSiteSettings } from '../../context/SiteSettingsContext';
+import SiteLogo from '../../components/SiteLogo/SiteLogo';
 import DatePicker from '../../components/DatePicker/DatePicker';
 
 import { isValidPhoneNumber } from 'react-phone-number-input';
@@ -158,8 +158,6 @@ function LocationMarker({ position, setPosition }) {
   }
   
 export default function Register() {
-  const { settings: siteSettings, resolveImage: resolveSiteImage } = useSiteSettings();
-  const siteLogoUrl = resolveSiteImage(siteSettings.site_logo);
     const navigate = useNavigate();
     const modal = useModal();
     const toast = useToast();
@@ -848,15 +846,10 @@ export default function Register() {
             <FaArrowLeft className="icon-back" /> Voltar
           </button>
           <span className="brand-name">
-            {siteLogoUrl ? (
-              <img
-                src={siteLogoUrl}
-                alt="Logo do site"
-                style={{ height: '30px', maxWidth: '150px', width: 'auto', objectFit: 'contain', display: 'block' }}
-              />
-            ) : (
-              'CenaViva'
-            )}
+            <SiteLogo
+              imgClassName=""
+              imgStyle={{ height: '30px', maxWidth: '150px', width: 'auto', objectFit: 'contain', display: 'block' }}
+            />
           </span>
         </div>
 

@@ -1,22 +1,20 @@
 import { Link } from 'react-router-dom';
-import { useSiteSettings } from '../../context/SiteSettingsContext';
+import SiteLogo from '../SiteLogo/SiteLogo';
 import './Footer.css';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  const { settings, resolveImage } = useSiteSettings();
-  const logoUrl = resolveImage(settings.site_logo);
 
   return (
     <footer className="main-footer">
       <div className="footer-container">
         {/* Coluna 1: Info */}
         <div className="footer-col info-col">
-          {logoUrl ? (
-            <img src={logoUrl} alt="Logo do site" className="footer-logo-img" />
-          ) : (
-            <h3 className="footer-logo">CenaViva</h3>
-          )}
+          <SiteLogo
+            imgClassName="footer-logo-img"
+            fallbackTag="h3"
+            fallbackClassName="footer-logo"
+          />
           <p>Conectando talentos, fomentando a cultura e impulsionando negócios locais.</p>
         </div>
 

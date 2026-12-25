@@ -5,7 +5,7 @@ import { FaBars, FaXmark, FaGear, FaRightFromBracket, FaChevronDown, FaShieldHal
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useModal } from "../../feedback/context/ModalContext";
 import { useToast } from "../../feedback/context/ToastContext";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import SiteLogo from "../SiteLogo/SiteLogo";
 import api from "../../services/api";
 
 function readStoredUser() {
@@ -28,8 +28,6 @@ export default function Header() {
 
   const modal = useModal();
   const toast = useToast();
-  const { settings, resolveImage } = useSiteSettings();
-  const logoUrl = resolveImage(settings.site_logo);
 
   // Fecha o dropdown de perfil ao clicar fora dele
   useEffect(() => {
@@ -154,11 +152,7 @@ export default function Header() {
       <div className="header-container">
         <div className="logo">
           <Link to="/">
-            {logoUrl ? (
-              <img src={logoUrl} alt="Logo do site" className="site-logo-img" />
-            ) : (
-              "CenaViva"
-            )}
+            <SiteLogo imgClassName="site-logo-img" />
           </Link>
         </div>
 
@@ -242,11 +236,7 @@ export default function Header() {
       <aside className={`mobile-menu-panel ${isMobileMenuOpen ? 'open' : ''}`}>
         <div className="mobile-menu-header">
           <span className="logo">
-            {logoUrl ? (
-              <img src={logoUrl} alt="Logo do site" className="site-logo-img" />
-            ) : (
-              "CenaViva"
-            )}
+            <SiteLogo imgClassName="site-logo-img" />
           </span>
           <button
             type="button"
