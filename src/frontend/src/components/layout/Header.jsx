@@ -16,6 +16,23 @@ function readStoredUser() {
   }
 }
 
+function resolveProfileImageUrl(rawPath) {
+  const path = String(rawPath ?? '').trim();
+  if (!path) return '';
+  if (/^(https?:|data:|blob:)/i.test(path)) return path;
+
+  let origin = '';
+  try {
+    origin = new URL(api.defaults.baseURL).origin;
+  } catch {
+    origin = '';
+  }
+
+  const cleanPath = path.replace(/^\/+/, '');
+  const storagePath = cleanPath.startsWith('storage/') ? cleanPath : `storage/${cleanPath}`;
+  return origin ? `${origin}/${storagePath}` : `/${storagePath}`;
+}
+
 export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -68,7 +85,13 @@ export default function Header() {
   };
   
   const user_type = storedUser?.user_type ?? null;
+  const profileImageUrl = resolveProfileImageUrl(storedUser?.profile_image);
+  const [profileImageFailed, setProfileImageFailed] = useState(false);
   const [isAdmin, setIsAdmin] = useState(() => Boolean(storedUser?.is_admin));
+
+  useEffect(() => {
+    setProfileImageFailed(false);
+  }, [profileImageUrl]);
 
   // Mantém o header sincronizado após login, logout ou navegação entre rotas
   useEffect(() => {
@@ -101,6 +124,7 @@ export default function Header() {
         if (!sessionUser) return;
         localStorage.setItem('user', JSON.stringify(sessionUser));
         if (!controller.signal.aborted) {
+          setStoredUser(sessionUser);
           setIsAdmin(Boolean(sessionUser.is_admin));
         }
       } catch {
@@ -185,8 +209,18 @@ export default function Header() {
                 className="profile-trigger"
                 onClick={() => setIsProfileDropdownOpen((prev) => !prev)}
                 aria-expanded={isProfileDropdownOpen}
+                aria-label="Menu da conta"
               >
-                <FaUserCircle className="profile-icon" />
+                {profileImageUrl && !profileImageFailed ? (
+                  <img
+                    src={profileImageUrl}
+                    className="profile-icon profile-avatar-img"
+                    alt={`Foto de perfil de ${storedUser?.name || 'usuário'}`}
+                    onError={() => setProfileImageFailed(true)}
+                  />
+                ) : (
+                  <FaUserCircle className="profile-icon" aria-hidden="true" />
+                )}
                 <FaChevronDown className={`profile-chevron ${isProfileDropdownOpen ? 'open' : ''}`} />
               </button>
 
@@ -254,8 +288,17 @@ export default function Header() {
         {token ? (
           <div className="mobile-menu-content">
             <div className="mobile-menu-profile">
-              <FaUserCircle className="mobile-menu-profile-icon" />
-              <span>Minha conta</span>
+              {profileImageUrl && !profileImageFailed ? (
+                <img
+                  src={profileImageUrl}
+                  className="mobile-menu-profile-icon mobile-menu-profile-avatar"
+                  alt={`Foto de perfil de ${storedUser?.name || 'usuário'}`}
+                  onError={() => setProfileImageFailed(true)}
+                />
+              ) : (
+                <FaUserCircle className="mobile-menu-profile-icon" aria-hidden="true" />
+              )}
+              <span>{storedUser?.name || 'Minha conta'}</span>
             </div>
 
             <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/')}>Página Inicial</button>

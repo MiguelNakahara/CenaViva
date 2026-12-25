@@ -850,6 +850,7 @@ export default function EditProfile() {
             profile_image: userObj.profile_image ?? null,
             is_admin: Boolean(userObj.is_admin ?? prevUser?.is_admin),
           }));
+          window.dispatchEvent(new Event("auth-changed"));
         } catch {
           // ignore
         }
