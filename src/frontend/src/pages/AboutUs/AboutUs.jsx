@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   FaArrowRight,
@@ -82,6 +83,10 @@ function getInitials(name) {
 
 export default function AboutUs() {
   const { settings, teamMembers, resolveImage } = useSiteSettings();
+
+  useEffect(() => {
+    document.title = "Sobre nós — CenaViva";
+  }, []);
 
   const titleWords = String(settings.about_title || "").trim().split(/\s+/);
   const titleHighlight = titleWords.slice(0, 2).join(" ");

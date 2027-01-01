@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import SiteLogo from "../../components/SiteLogo/SiteLogo";
 import { useToast } from "../../feedback/context/ToastContext";
@@ -9,6 +9,10 @@ export default function ResetPassword() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const toast = useToast();
+
+  useEffect(() => {
+    document.title = "Definir nova senha — CenaViva";
+  }, []);
 
   const token = searchParams.get("token") || "";
   const initialEmail = searchParams.get("email") || "";

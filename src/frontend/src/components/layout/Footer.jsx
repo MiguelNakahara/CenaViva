@@ -22,7 +22,7 @@ export default function Footer() {
         <div className="footer-col">
           <h4>NAVEGAÇÃO</h4>
           <ul>
-            <li><Link to="/">Home</Link></li>
+            <li><Link to="/">Início</Link></li>
             <li><Link to="/about-us">Sobre Nós</Link></li>
             <li><Link to="/venues/register">Anunciar</Link></li>
           </ul>

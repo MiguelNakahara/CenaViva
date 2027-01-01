@@ -1018,15 +1018,10 @@ export default function EstablishmentRegister() {
       if (!aliveRef.current || requestId !== cepRequestIdRef.current) return;
 
       if (data.erro) {
-        setForm((current) => ({
-          ...current,
-          street: "",
-          neighborhood: "",
-          city: "",
-          state: "",
-        }));
-        setCepStatus({ type: "", message: "" });
-        setErrors((current) => ({ ...current, postalCode: "CEP não encontrado. Confira os números digitados." }));
+        setCepStatus({
+          type: "error",
+          message: "CEP não encontrado. Preencha rua, bairro, cidade e estado manualmente.",
+        });
         return;
       }
 
@@ -1035,21 +1030,27 @@ export default function EstablishmentRegister() {
       const city = String(data.localidade ?? "").trim();
       const state = findStateCode(data.uf);
 
-      // Não preenche complemento com data.complemento do ViaCEP (faixa de numeração do CEP, ex.: "de 612 a 1510")
+      // Preserva valores digitados manualmente caso o CEP seja geral (sem rua/bairro)
       setForm((current) => ({
         ...current,
-        street,
-        neighborhood,
-        city,
-        state,
+        street: street || current.street,
+        neighborhood: neighborhood || current.neighborhood,
+        city: city || current.city,
+        state: state || current.state,
       }));
+      if (!street || !neighborhood) {
+        setCepStatus({
+          type: "warning",
+          message: "CEP geral encontrado — preencha rua e bairro manualmente.",
+        });
+      }
       setErrors((current) => ({
         ...current,
         postalCode: "",
-        street: "",
-        neighborhood: "",
-        city: "",
-        state: "",
+        ...(street ? { street: "" } : {}),
+        ...(neighborhood ? { neighborhood: "" } : {}),
+        ...(city ? { city: "" } : {}),
+        ...(state ? { state: "" } : {}),
       }));
       markChanged();
 
@@ -1510,12 +1511,12 @@ export default function EstablishmentRegister() {
             <FormField
               name="street"
               label="Rua"
+              required
               autoComplete="address-line1"
               value={form.street}
               onChange={handleChange}
               error={errors.street}
-              readOnly
-              title="Preenchido automaticamente pelo ViaCEP"
+              placeholder="Nome da rua ou avenida"
             />
             <FormField
               name="number"
@@ -1537,11 +1538,11 @@ export default function EstablishmentRegister() {
             <FormField
               name="neighborhood"
               label="Bairro"
+              required
               value={form.neighborhood}
               onChange={handleChange}
               error={errors.neighborhood}
-              readOnly
-              title="Preenchido automaticamente pelo ViaCEP"
+              placeholder="Bairro"
             />
             <FormField
               name="city"
@@ -1551,8 +1552,7 @@ export default function EstablishmentRegister() {
               value={form.city}
               onChange={handleChange}
               error={errors.city}
-              readOnly
-              title="Preenchido automaticamente pelo ViaCEP"
+              placeholder="Cidade"
             />
             <FormField
               name="state"
@@ -1562,8 +1562,6 @@ export default function EstablishmentRegister() {
               value={form.state}
               onChange={handleChange}
               error={errors.state}
-              disabled
-              title="Preenchido automaticamente pelo ViaCEP"
             />
           </div>
 

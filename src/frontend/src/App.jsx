@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import "./App.css";
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Footer from "./components/layout/Footer";
@@ -30,6 +31,7 @@ import EventDetails from "./pages/User/Establishment/EventDetails";
 import PrivacyTerms from "./pages/Legal/PrivacyTerms";
 import AboutUs from "./pages/AboutUs/AboutUs";
 import Contact from "./pages/Contact/Contact";
+import NotFound from "./pages/NotFound/NotFound";
 
 import AdminLayout from "./pages/Admin/AdminLayout";
 import AdminDashboard from "./pages/Admin/AdminDashboard";
@@ -68,6 +70,21 @@ function EditPortfolioRedirect() {
   return <Navigate to="/profile" replace />;
 }
 
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, hash]);
+  return null;
+}
+
 function AppShell() {
   const location = useLocation();
   const isAdminArea = location.pathname === "/admin" || location.pathname.startsWith("/admin/");
@@ -81,6 +98,8 @@ function AppShell() {
       <Route path="/terms-of-use" element={<PrivacyTerms mode="terms" />} />
       <Route path="/privacy" element={<PrivacyTerms mode="privacy" />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/artists" element={<Navigate to="/?type=artista#catalogo" replace />} />
+      <Route path="/advertise" element={<Navigate to="/venues/register" replace />} />
       {/* Redireciona /portfolios/edit (sem id) antes da rota dinâmica /portfolios/:id */}
       <Route path="/portfolios/edit" element={<EditPortfolioRedirect />} />
       {/* Portfólios e currículos abertos a visitantes e contratantes */}
@@ -121,6 +140,9 @@ function AppShell() {
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
       </Route>
+
+      {/* 404 — qualquer rota inexistente */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 
@@ -141,6 +163,7 @@ function App() {
   return (
     <SiteSettingsProvider>
       <Router>
+        <ScrollToTop />
         <AppShell />
       </Router>
     </SiteSettingsProvider>

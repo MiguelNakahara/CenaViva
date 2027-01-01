@@ -882,6 +882,10 @@ export default function Profile() {
 
   const [profile, setProfile] = useState(null); // dados já arrumados
   const [loading, setLoading] = useState(true); // true enquanto busca na API
+
+  useEffect(() => {
+    document.title = "Meu perfil — CenaViva";
+  }, []);
   const [requestError, setRequestError] = useState(""); // "" = sem erro
   const [attempt, setAttempt] = useState(0); // aumenta a cada "Tentar novamente"
   const [showAllCategories, setShowAllCategories] = useState(false);

@@ -18,7 +18,7 @@
 
 /* Centralização da página */
 .auth-container {
-  min-height: 100vh;
+  min-height: calc(100vh - 84px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -33,11 +33,11 @@
 .auth-card {
   background-color: var(--color-white);
   width: 100%;
-  max-width: 480px;
-  padding: 40px;
-  border-radius: 32px; /* Cantos bem arredondados conforme imagem */
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.03);
+  max-width: 460px;
+  padding: 28px 32px;
+  border-radius: 28px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
   position: relative;
   overflow: hidden;
   transition: box-shadow 0.4s ease;
@@ -65,7 +65,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 40px;
+  margin-bottom: 20px;
 }
 
 .btn-back {
@@ -144,21 +144,21 @@
 /* Títulos */
 .auth-content {
   text-align: left;
-  margin-bottom: 30px;
+  margin-bottom: 18px;
 }
 
 .auth-content h1 {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 800;
   color: var(--color-dark);
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   letter-spacing: -0.3px;
 }
 
 .auth-content p {
   font-size: 14px;
-  color: var(--color-gray);
-  line-height: 1.6;
+  color: #475569;
+  line-height: 1.5;
 }
 
 /* --- ANIMAÇÃO DE ENTRADA EM CASCATA ---
@@ -189,40 +189,40 @@
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 14px;
 }
 
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .input-group label {
   font-size: 14px;
   font-weight: 700;
-  color: var(--color-dark);
+  color: #1e293b;
   transition: color 0.2s ease;
 }
 
 .input-group input {
-  padding: 15px;
-  border: 1px solid #cbd5e1;
+  padding: 12px 14px;
+  border: 1.5px solid #64748b;
   border-radius: 12px;
   font-size: 14px;
-  color: var(--color-dark);
+  color: #0f172a;
   background-color: var(--color-white);
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .input-group input::placeholder {
-  color: #94a3b8;
-  opacity: 0.6;
+  color: #64748b;
+  opacity: 1;
   transition: opacity 0.2s ease;
 }
 
 .input-group input:hover {
-  border-color: #94a3b8;
+  border-color: #334155;
 }
 
 .input-group input:focus {
@@ -324,9 +324,10 @@
   display: flex;
   align-items: center;
   text-align: center;
-  margin: 26px 0;
-  color: var(--color-gray);
+  margin: 16px 0;
+  color: #475569;
   font-size: 13px;
+  font-weight: 600;
 }
 
 .auth-divider::before,

@@ -200,12 +200,12 @@ const STATUS_ALIASES = {
 };
 
 const STATUS_META = {
-  approved: { label: "Aprovado", filterLabel: "Aprovados", icon: "check", note: null },
+  approved: { label: "Publicado", filterLabel: "Publicados", icon: "check", note: null },
   pending: {
-    label: "Em análise",
-    filterLabel: "Em análise",
-    icon: "clock",
-    note: "Nossa equipe está analisando os documentos deste cadastro.",
+    label: "Publicado",
+    filterLabel: "Publicados",
+    icon: "check",
+    note: "Este estabelecimento já está visível na plataforma.",
   },
   rejected: {
     label: "Não aprovado",
@@ -597,6 +597,10 @@ export default function Establishments() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
 
+  useEffect(() => {
+    document.title = "Meus estabelecimentos — CenaViva";
+  }, []);
+
   const counts = useMemo(
     () =>
       establishments.reduce(
@@ -657,7 +661,7 @@ export default function Establishments() {
       <StatePanel
         icon="home"
         title="Nenhum estabelecimento cadastrado"
-        text="Quando você cadastrar um espaço, ele aparece aqui junto com o status da análise dos documentos."
+        text="Quando você cadastrar um espaço, ele aparece aqui e já fica publicado na plataforma para o público encontrar."
       >
         <Link to="/venues/register" className="btn btn-primary">
           Cadastrar estabelecimento
@@ -694,7 +698,7 @@ export default function Establishments() {
         <div className="est-container" style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "16px" }}>
           <div>
             <h1>Meus estabelecimentos</h1>
-            <p>Veja como seus espaços aparecem na plataforma e acompanhe a análise de cada cadastro.</p>
+            <p>Veja como seus espaços aparecem na plataforma e gerencie cada cadastro.</p>
           </div>
           <Link to="/venues/register" className="btn btn-primary">
             Cadastrar estabelecimento

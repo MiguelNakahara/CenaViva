@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './Login.css';
 import { useToast } from '../../feedback/context/ToastContext';
 import { useModal } from '../../feedback/context/ModalContext';
@@ -32,6 +32,10 @@ export default function Login() {
   });
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = 'Entrar — CenaViva';
+  }, []);
   const location = useLocation();
   const prevRoute = location.state?.prevRoute;
   const authNotice = location.state?.authNotice;
@@ -145,7 +149,7 @@ export default function Login() {
         {/* Formulário */}
         <form onSubmit={handleLogin} className="auth-form">
           <div className="input-group fade-in-up delay-1">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">E-mail</label>
             <input 
               type="email" 
               id="email"

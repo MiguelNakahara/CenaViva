@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../../../services/api";
+import { useModal } from "../../../feedback/context/ModalContext";
+import { useToast } from "../../../feedback/context/ToastContext";
 import ReviewForm from "../../../components/Review/ReviewForm";
 import { toSafeUrl } from "../../../utils/safeUrl";
 import "./Portfolio.css";
@@ -1129,10 +1131,39 @@ function ReviewAvatar({ src, name }) {
 }
 
 // Avaliações recebidas: resumo (nota média) à esquerda e lista paginada (+4) à direita.
-function Reviews({ reviews, average, count }) {
+function Reviews({ reviews, average, count, loggedUserId, onDeleteReview }) {
+  const modal = useModal();
+  const toast = useToast();
   const [visibleCount, setVisibleCount] = useState(REVIEWS_PREVIEW);
+  const [deletingId, setDeletingId] = useState(null);
   const [lightbox, setLightbox] = useState(null); // { images: string[], index: number, author: string }
   const dialogRef = useRef(null);
+
+  async function handleDelete(reviewId) {
+    if (!reviewId || deletingId !== null) return;
+    const confirmed = await modal.confirm({
+      type: "warning",
+      title: "Excluir avaliação?",
+      message: "Deseja mesmo excluir esta avaliação? Esta ação não pode ser desfeita.",
+      confirmLabel: "Excluir",
+      cancelLabel: "Cancelar",
+    });
+    if (!confirmed) return;
+
+    setDeletingId(reviewId);
+    try {
+      await api.delete(`/reviews/${reviewId}`);
+      toast.success({ title: "Avaliação excluída com sucesso." });
+      onDeleteReview?.();
+    } catch (error) {
+      toast.error({
+        title: "Erro ao excluir avaliação",
+        message: error?.response?.data?.message || "Não foi possível excluir a avaliação agora.",
+      });
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -1207,6 +1238,29 @@ function Reviews({ reviews, average, count }) {
                         {review.dateText}
                       </time>
                     )}
+                    {loggedUserId !== null &&
+                      review.authorId !== null &&
+                      String(loggedUserId) === String(review.authorId) && (
+                        <button
+                          type="button"
+                          className="pft-review__delete-btn"
+                          style={{
+                            marginLeft: "8px",
+                            padding: "4px 10px",
+                            fontSize: "12px",
+                            fontWeight: 600,
+                            borderRadius: "8px",
+                            border: "1px solid rgba(248, 113, 113, 0.55)",
+                            background: "transparent",
+                            color: "#fca5a5",
+                            cursor: "pointer",
+                          }}
+                          onClick={() => handleDelete(review.id)}
+                          disabled={deletingId === review.id}
+                        >
+                          {deletingId === review.id ? "Excluindo…" : "Excluir"}
+                        </button>
+                      )}
                   </div>
                 </div>
 
@@ -1386,6 +1440,7 @@ function LoadingSkeleton() {
 export default function Portfolio() {
   // Pega o :id da rota /portfolio/:id
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [portfolio, setPortfolio] = useState(null); // dados já arrumados
   const [loading, setLoading] = useState(true); // true enquanto busca na API
@@ -1444,6 +1499,10 @@ export default function Portfolio() {
 
   // Só mostramos nome, foto e contatos quando o carregamento terminou sem erro.
   const loadedPortfolio = !loading && !errorType ? portfolio : null;
+
+  useEffect(() => {
+    document.title = loadedPortfolio ? `${loadedPortfolio.name} — CenaViva` : "Portfólio — CenaViva";
+  }, [loadedPortfolio]);
   const isOwner =
     user_id !== null && portfolio_id !== null && String(user_id) === String(portfolio_id);
 
@@ -1599,7 +1658,13 @@ export default function Portfolio() {
               Avaliações
             </h2>
 
-            <Reviews reviews={portfolio.reviews} average={portfolio.ratingAverage} count={portfolio.ratingCount} />
+            <Reviews
+              reviews={portfolio.reviews}
+              average={portfolio.ratingAverage}
+              count={portfolio.ratingCount}
+              loggedUserId={user_id}
+              onDeleteReview={() => setAttempt((prev) => prev + 1)}
+            />
 
             {isOwner ? (
               <p className="pft-muted" style={{ marginTop: "20px" }}>
@@ -1688,6 +1753,22 @@ export default function Portfolio() {
       {/* Faixa do topo (simples): foto, nome artístico, cidade, disponibilidade e botão */}
       <header className="pft-hero">
         <div className="pft-container">
+          <button
+            type="button"
+            className="btn-app btn-app--secondary"
+            style={{
+              marginBottom: "20px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              background: "rgba(255,255,255,0.08)",
+              color: "#ffffff",
+              borderColor: "rgba(255,255,255,0.28)",
+            }}
+            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}
+          >
+            ← Voltar
+          </button>
           <div className="pft-hero__inner">
             {loadedPortfolio && <Avatar photoUrl={loadedPortfolio.photoUrl} name={loadedPortfolio.name} />}
 

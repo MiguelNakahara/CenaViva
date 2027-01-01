@@ -167,14 +167,14 @@ function Icon({ name, size = 18 }) {
 
 const STATUS_INFO = {
   approved: {
-    label: "Aprovado",
+    label: "Publicado",
     icon: "check",
-    text: "Cadastro aprovado e ativo na plataforma.",
+    text: "Cadastro publicado e ativo na plataforma.",
   },
   pending: {
-    label: "Em análise",
-    icon: "clock",
-    text: "Nossa equipe está analisando as informações e documentos deste cadastro.",
+    label: "Publicado",
+    icon: "check",
+    text: "Cadastro publicado e visível na plataforma.",
   },
   rejected: {
     label: "Não aprovado",
@@ -1331,6 +1331,10 @@ export default function EstablishmentDetails() {
   }
 
   const loadedEstablishment = !loading && !errorType ? establishment : null;
+
+  useEffect(() => {
+    document.title = loadedEstablishment ? `${loadedEstablishment.name} — CenaViva` : "Estabelecimento — CenaViva";
+  }, [loadedEstablishment]);
 
   return (
     <div className="det-page">

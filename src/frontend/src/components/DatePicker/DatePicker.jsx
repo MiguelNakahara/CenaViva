@@ -49,6 +49,7 @@ export default function DatePicker({
 }) {
   const [open, setOpen]               = useState(false);
   const [yearPickerOpen, setYearPickerOpen] = useState(false);
+  const [typedValue, setTypedValue]   = useState(() => formatDisplay(value));
   const [viewYear, setViewYear]       = useState(() => {
     const d = parseLocalDate(value) || parseLocalDate(maxDate);
     return d ? d.getFullYear() : new Date().getFullYear();
@@ -126,9 +127,39 @@ export default function DatePicker({
 
   // Sincroniza view ao mudar value externamente
   useEffect(() => {
+    setTypedValue(formatDisplay(value));
     const d = parseLocalDate(value);
     if (d) { setViewYear(d.getFullYear()); setViewMonth(d.getMonth()); }
   }, [value]);
+
+  const handleTypedChange = (e) => {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+    let masked = digits;
+    if (digits.length > 4) {
+      masked = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+    } else if (digits.length > 2) {
+      masked = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    }
+    setTypedValue(masked);
+
+    if (digits.length === 8) {
+      const dd = Number(digits.slice(0, 2));
+      const mm = Number(digits.slice(2, 4));
+      const yyyy = Number(digits.slice(4, 8));
+      const candidate = new Date(yyyy, mm - 1, dd);
+      const isValidDate =
+        candidate.getFullYear() === yyyy &&
+        candidate.getMonth() === mm - 1 &&
+        candidate.getDate() === dd;
+      if (isValidDate) {
+        onChange({ target: { name, value: toISOLocal(candidate) } });
+        setViewYear(yyyy);
+        setViewMonth(mm - 1);
+      }
+    } else if (digits.length === 0) {
+      onChange({ target: { name, value: '' } });
+    }
+  };
 
   const emitChange = (date) => {
     onChange({ target: { name, value: toISOLocal(date) } });
@@ -300,21 +331,51 @@ export default function DatePicker({
 
   return (
     <div className="dp-root">
-      {/* INPUT TRIGGER */}
+      {/* INPUT DIGITÁVEL + GATILHO DO CALENDÁRIO */}
       <div
         ref={triggerRef}
         className={`dp-input ${open ? 'dp-input--open' : ''}`}
-        onClick={() => setOpen((v) => !v)}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setOpen((v) => !v); }}
-        aria-haspopup="dialog"
-        aria-expanded={open}
       >
-        <span className={`dp-input-value ${!value ? 'dp-input-placeholder' : ''}`}>
-          {value ? formatDisplay(value) : placeholder}
-        </span>
-        <FaCalendarDays className="dp-input-icon" />
+        <input
+          type="text"
+          name={`${name}_display`}
+          className="dp-input-value"
+          value={typedValue}
+          onChange={handleTypedChange}
+          placeholder={placeholder}
+          inputMode="numeric"
+          maxLength={10}
+          aria-label="Data no formato DD/MM/AAAA"
+          style={{
+            border: 'none',
+            outline: 'none',
+            background: 'transparent',
+            width: '100%',
+            padding: 0,
+            margin: 0,
+            boxShadow: 'none',
+            font: 'inherit',
+            color: 'inherit',
+          }}
+          required={required && !value}
+        />
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label="Abrir calendário"
+          style={{
+            border: 'none',
+            background: 'transparent',
+            padding: 0,
+            display: 'inline-flex',
+            alignItems: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <FaCalendarDays className="dp-input-icon" />
+        </button>
       </div>
 
       {/* PAINEL RENDERIZADO NO BODY VIA PORTAL — escapa de qualquer overflow:hidden */}

@@ -140,7 +140,7 @@ export default function Header() {
 
     const logout = await modal.confirm({
       type: 'warning',
-      title: 'LOGOUT',
+      title: 'Sair da conta',
       message: 'Deseja mesmo sair da sua conta?',
       confirmLabel: 'Sim, sair',
       cancelLabel: 'Não'
@@ -193,13 +193,13 @@ export default function Header() {
               </>
             )}
             {user_type === 'artist' && (
-              <Link to={`/portfolios/${storedUser?.id ?? ''}`} className="btn btn-outline-orange-header">Portfolio</Link>
+              <Link to={`/portfolios/${storedUser?.id ?? ''}`} className="btn btn-outline-orange-header">Portfólio</Link>
             )}
             {user_type === 'admin' && (
               <>
                 <Link to="/venues" className="btn btn-outline-orange-header">Locais</Link>
                 <Link to="/venues/register" className="btn btn-primary">Cadastrar meu Local</Link>
-                <Link to={`/portfolios/${storedUser?.id ?? ''}`} className="btn btn-outline-orange-header">Portfolio</Link>
+                <Link to={`/portfolios/${storedUser?.id ?? ''}`} className="btn btn-outline-orange-header">Portfólio</Link>
               </>
             )}
 
@@ -248,6 +248,11 @@ export default function Header() {
           </nav>
         ) : (
           <nav className="header-nav">
+            <Link to="/" className="nav-link">Início</Link>
+            <Link to="/artists" className="nav-link">Artistas</Link>
+            <Link to="/?type=estabelecimento#catalogo" className="nav-link">Locais</Link>
+            <Link to="/about-us" className="nav-link">Sobre</Link>
+            <Link to="/contact" className="nav-link">Contato</Link>
             <button type="button" className="btn btn-outline" onClick={() => navigate('/login')}>Entrar</button>
             <button type="button" className="btn btn-primary" onClick={() => navigate('/register')}>Cadastre-se</button>
           </nav>
@@ -301,7 +306,9 @@ export default function Header() {
               <span>{storedUser?.name || 'Minha conta'}</span>
             </div>
 
-            <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/')}>Página Inicial</button>
+            <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/')}>Início</button>
+            <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/artists')}>Artistas</button>
+            <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/?type=estabelecimento#catalogo')}>Locais</button>
             <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/about-us')}>Sobre Nós</button>
             <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/contact')}>Contato</button>
             <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/venues')}>Locais</button>
@@ -321,7 +328,9 @@ export default function Header() {
           </div>
         ) : (
           <div className="mobile-menu-content">
-            <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/')}>Página Inicial</button>
+            <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/')}>Início</button>
+            <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/artists')}>Artistas</button>
+            <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/?type=estabelecimento#catalogo')}>Locais</button>
             <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/about-us')}>Sobre Nós</button>
             <button type="button" className="mobile-menu-link" onClick={() => navigateTo('/contact')}>Contato</button>
 

@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { FaStar } from 'react-icons/fa';
 import './LandingPage.css';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import EventsFilter from './components/EventsFilter';
 import EventCard from './components/EventCard';
 import EventCardSkeleton from './components/EventCardSkeleton';
@@ -22,7 +22,12 @@ const CulturalMap = lazy(() => import('./components/CulturalMap'));
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const catalogRef = useRef(null);
+
+  useEffect(() => {
+    document.title = 'CenaViva';
+  }, []);
 
   const [landingLoading, setLandingLoading] = useState(true);
   const [landingData, setLandingData] = useState({
@@ -84,9 +89,23 @@ export default function LandingPage() {
     loading,
     loadingMore,
     error,
+    searchNotice,
     loadMore,
     retry,
   } = useEventsCatalog(landingData.catalog, landingLoading);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const requestedType = params.get('type') || params.get('tipo');
+    if (requestedType && ['evento', 'artista', 'estabelecimento'].includes(requestedType)) {
+      updateFilters({ type: requestedType, tipo: requestedType });
+      if (location.hash === '#catalogo') {
+        setTimeout(() => {
+          catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
+    }
+  }, [location.search, location.hash, updateFilters]);
 
   const scrollToCatalog = () => {
     catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -127,7 +146,7 @@ export default function LandingPage() {
       />
 
       {/* Catálogo filtrável e paginado no backend */}
-      <section className="catalog-section" ref={catalogRef}>
+      <section id="catalogo" className="catalog-section" ref={catalogRef}>
         <div className="catalog-container">
           <div className="catalog-header">
             <h2>Catálogo cultural</h2>
@@ -142,8 +161,32 @@ export default function LandingPage() {
             totalResults={loading ? undefined : total}
           />
 
+          {searchNotice && !loading && !error && (
+            <p
+              role="status"
+              style={{
+                margin: '0 0 16px',
+                padding: '10px 14px',
+                borderRadius: '10px',
+                backgroundColor: '#fff7ed',
+                border: '1px solid #fed7aa',
+                color: '#9a3412',
+                fontSize: '14px',
+                fontWeight: 600,
+              }}
+            >
+              {searchNotice}
+            </p>
+          )}
+
           <div className="catalog-results">
-            {error && <ErrorCatalog message={error} onRetry={retry} />}
+            {error && (
+              <ErrorCatalog
+                type={filters.type || filters.tipo || 'evento'}
+                message={error}
+                onRetry={retry}
+              />
+            )}
 
             {!error && loading && (
               <Carousel ariaLabel="Carregando catálogo cultural">

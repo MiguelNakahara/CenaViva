@@ -22,7 +22,19 @@ class Artist extends Model
         'has_mei',
         'issues_invoice',
         'available_hire',
+        'is_published',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'has_cnpj' => 'boolean',
+            'has_mei' => 'boolean',
+            'issues_invoice' => 'boolean',
+            'available_hire' => 'boolean',
+            'is_published' => 'boolean',
+        ];
+    }
 
     public function documents(){
         return $this->morphMany(Document::class, 'documentable');

@@ -18,9 +18,9 @@ function resolvePublicMediaUrl(path) {
 const DEFAULT_SITE_SETTINGS = {
   hero_title: "A ponte entre seu talento e quem precisa dele.",
   hero_subtitle:
-    "Descubra eventos, artistas e espaços culturais perto de si — sem precisar de criar conta.",
+    "Descubra eventos, artistas e espaços culturais perto de você — sem precisar criar conta.",
   contact_email: "contato@cenaviva.com.br",
-  contact_phone: "(14) 0000-0000",
+  contact_phone: "",
   about_title: "Conectando talentos e fortalecendo a cultura",
   about_us: "",
   site_logo: "",

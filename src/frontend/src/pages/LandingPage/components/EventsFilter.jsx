@@ -289,7 +289,14 @@ export default function EventsFilter({
         />
 
         {activeFiltersCount > 0 && (
-          <button type="button" className="filter-clear-all" onClick={handleClear}>
+          <button
+            type="button"
+            className="filter-clear-all"
+            onClick={() => {
+              setLocalSearch('');
+              handleClear?.();
+            }}
+          >
             <FaXmark /> Limpar filtros
           </button>
         )}

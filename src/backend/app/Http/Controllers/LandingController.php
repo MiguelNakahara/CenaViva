@@ -79,6 +79,7 @@ class LandingController extends Controller
 
             // 3) Artistas em destaque (máx. 12)
             $featuredArtists = Artist::select(['user_id', 'artistic_name'])
+                ->where('is_published', true)
                 ->whereHas('user', fn ($q) => $q->where('status', 'active'))
                 ->with([
                     'info:id,infoable_id,infoable_type,description',
@@ -236,6 +237,7 @@ class LandingController extends Controller
 
         if ($type === 'artista') {
             $query = Artist::select(['user_id', 'artistic_name'])
+                ->where('is_published', true)
                 ->whereHas('user', fn ($q) => $q->where('status', 'active'))
                 ->with([
                     'info:id,infoable_id,infoable_type,description',

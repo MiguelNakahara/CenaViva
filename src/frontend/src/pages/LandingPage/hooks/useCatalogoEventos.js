@@ -34,6 +34,14 @@ function isAbortError(error) {
  * Gerencia filtros, paginação e requisições server-side (com AbortController) do catálogo.
  * Quando `initialCatalog` é fornecido pelo endpoint agregado /api/landing, evita request extra no mount.
  */
+const TYPE_LABELS = {
+  evento: 'eventos',
+  artista: 'artistas',
+  estabelecimento: 'espaços culturais',
+};
+
+const ALL_TYPES = ['evento', 'artista', 'estabelecimento'];
+
 export function useEventsCatalog(initialCatalog = null, initialLoading = false) {
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [events, setEvents] = useState([]);
@@ -43,6 +51,7 @@ export function useEventsCatalog(initialCatalog = null, initialLoading = false) 
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
+  const [searchNotice, setSearchNotice] = useState('');
 
   const hasUserFilteredRef = useRef(false);
   const abortRef = useRef(null);
@@ -74,7 +83,10 @@ export function useEventsCatalog(initialCatalog = null, initialLoading = false) 
     abortRef.current = controller;
 
     if (accumulate) setLoadingMore(true);
-    else setLoading(true);
+    else {
+      setLoading(true);
+      setSearchNotice('');
+    }
     setError(null);
 
     try {
@@ -90,13 +102,63 @@ export function useEventsCatalog(initialCatalog = null, initialLoading = false) 
       if (controller.signal.aborted) return;
 
       const list = result.events || [];
+      const searchTerm = String(currentFilters.search || currentFilters.busca || '').trim();
+      const currentType = currentFilters.type || currentFilters.tipo || 'evento';
+
+      // Busca inteligente: se não encontrou nada no tipo atual, tenta os outros tipos automaticamente
+      if (!accumulate && currentPage === 1 && list.length === 0 && searchTerm !== '') {
+        const otherTypes = ALL_TYPES.filter((t) => t !== currentType);
+        const fallbackResults = await Promise.all(
+          otherTypes.map((t) =>
+            fetchEvents(
+              {
+                ...currentFilters,
+                type: t,
+                tipo: t,
+                date: 'qualquer',
+                data: 'qualquer',
+                price: 'qualquer',
+                preco: 'qualquer',
+                page: 1,
+                perPage: PER_PAGE,
+              },
+              controller.signal,
+            ).then((res) => ({ type: t, res })).catch(() => null),
+          ),
+        );
+
+        if (controller.signal.aborted) return;
+
+        const firstMatch = fallbackResults.find((entry) => entry && entry.res.total > 0);
+        if (firstMatch) {
+          const switched = {
+            ...currentFilters,
+            type: firstMatch.type,
+            tipo: firstMatch.type,
+            ...(firstMatch.type !== 'evento'
+              ? { date: 'qualquer', data: 'qualquer', price: 'qualquer', preco: 'qualquer' }
+              : {}),
+          };
+          filtersRef.current = switched;
+          setFilters(switched);
+          setEvents(firstMatch.res.events || []);
+          setTotal(firstMatch.res.total);
+          setHasMore(Boolean(firstMatch.res.hasMore));
+          setSearchNotice(
+            `Nenhum resultado em ${TYPE_LABELS[currentType]} para "${searchTerm}". Exibindo resultados em ${TYPE_LABELS[firstMatch.type]}.`,
+          );
+          return;
+        }
+      }
+
       setEvents((prev) => (accumulate ? [...prev, ...list] : list));
       setTotal(result.total);
       setHasMore(Boolean(result.hasMore));
     } catch (err) {
       if (isAbortError(err)) return;
       console.error('Falha ao buscar catálogo:', err);
-      setError('Não foi possível carregar os itens agora. Tente novamente em instantes.');
+      const currentType = currentFilters.type || currentFilters.tipo || 'evento';
+      setError(`Não foi possível carregar os ${TYPE_LABELS[currentType] || 'itens'} agora. Tente novamente em instantes.`);
     } finally {
       if (!controller.signal.aborted) {
         setLoading(false);
@@ -149,6 +211,7 @@ export function useEventsCatalog(initialCatalog = null, initialLoading = false) 
     pageRef.current = 1;
     setFilters(next);
     setPage(1);
+    setSearchNotice('');
     executeSearch(next, 1, false);
   }, [executeSearch]);
 
@@ -174,6 +237,7 @@ export function useEventsCatalog(initialCatalog = null, initialLoading = false) 
     loading,
     loadingMore,
     error,
+    searchNotice,
     loadMore,
     retry,
 

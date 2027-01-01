@@ -172,8 +172,19 @@ export default function Register() {
     const [isFetchingCep, setIsFetchingCep] = useState(false);
     const cepAbortRef = useRef(null);
 
-    const [error, setError] = useState('');
-    const [step, setStep] = useState(1);
+  const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [step, setStep] = useState(1);
+
+  useEffect(() => {
+    document.title = 'Cadastro — CenaViva';
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [step]);
     const [userType, setUserType] = useState('');
     const [formData, setFormData] = useState({
       ...INITIAL_FORM_STATE,
@@ -432,6 +443,9 @@ export default function Register() {
 
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
+    }
     if (name.startsWith('socialMedia.')) {
       const network = name.split('.')[1];
       setFormData(prev => ({ ...prev, socialMedia: { ...prev.socialMedia, [network]: value } }));
@@ -544,65 +558,45 @@ export default function Register() {
         return handleSubmit(e);
   }
   const validateData = () => {
-    if(step===2 && userType != 'customer'){
-
-      //VERIFICAR IDADE POR CPF -- ADIÇÃO FUTURA
-      // if(!birthValidate(formData.cpf)){
-      //   toast.warning({
-      //     title: "Dados não conferem!",
-      //     message: "Data de nascimento não estão de acordo com os dados coletados!"
-      //   })
-      //   return false;
-      // }
-
-      if(!cpf.isValid(formData.cpf)){
-        toast.warning({
-          title: "Documento Incorreto!",
-          message: "Documento Inválido! Verifique e tente novamente"
-        });
-        return false;
+    if (step === 2) {
+      const nextErrors = {};
+      if (!String(formData.name || '').trim()) {
+        nextErrors.name = 'Informe seu nome completo.';
       }
-      if(formData.password.length<8){
-        toast.warning({
-          title: "Senha Inválida!",
-          message: "A senha deve conter no mínimo 8 caracteres!"
-        })
-        return false;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(formData.email || '').trim())) {
+        nextErrors.email = 'Informe um endereço de e-mail válido.';
+      }
+      if (userType !== 'customer' && !cpf.isValid(formData.cpf)) {
+        nextErrors.cpf = 'CPF inválido. Verifique os números digitados.';
+      }
+      if (formData.password.length < 8) {
+        nextErrors.password = 'A senha deve conter no mínimo 8 caracteres.';
       }
       if (formData.password.trim() !== formData.confirmPassword.trim()) {
-        toast.warning({ title: 'Senhas Diferentes', message: 'As senhas informadas não coincidem. Verifique e tente novamente.' });
-        return false;
+        nextErrors.confirmPassword = 'As senhas informadas não coincidem.';
       }
-    }
-    if (step === 2) {
       if (!formData.date_of_birth) {
-        toast.warning({
-          title: 'Data de nascimento obrigatória',
-          message: 'Informe sua data de nascimento para continuar.',
-        });
-        return false;
+        nextErrors.date_of_birth = 'Informe sua data de nascimento.';
+      } else {
+        const birth = new Date(`${formData.date_of_birth}T00:00:00`);
+        const minBirthLimit = new Date();
+        minBirthLimit.setFullYear(minBirthLimit.getFullYear() - 18);
+        minBirthLimit.setHours(0, 0, 0, 0);
+        if (Number.isNaN(birth.getTime()) || birth > minBirthLimit) {
+          nextErrors.date_of_birth = 'Você deve ter 18 anos ou mais para se cadastrar.';
+        }
       }
-
-      const birth = new Date(`${formData.date_of_birth}T00:00:00`);
-      const minBirthLimit = new Date();
-      minBirthLimit.setFullYear(minBirthLimit.getFullYear() - 18);
-      minBirthLimit.setHours(0, 0, 0, 0);
-
-      if (Number.isNaN(birth.getTime()) || birth > minBirthLimit) {
-        toast.warning({
-          title: 'Idade mínima não atingida',
-          message: 'Você deve ter 18 anos ou mais para se cadastrar na plataforma!',
-        });
-        return false;
-      }
-
       if (!formData.accepted_terms) {
-        toast.warning({
-          title: 'Consentimento obrigatório',
-          message: 'Marque que leu e concorda com os Termos de Uso e a Política de Privacidade para continuar.',
-        });
+        nextErrors.accepted_terms = 'Aceite os Termos de Uso e a Política de Privacidade para continuar.';
+      }
+
+      if (Object.keys(nextErrors).length > 0) {
+        setFieldErrors(nextErrors);
+        const firstMsg = Object.values(nextErrors)[0];
+        toast.warning({ title: 'Revise seus dados', message: firstMsg });
         return false;
       }
+      setFieldErrors({});
     }
     if(step===3){
       const cleanPostal = String(formData.postal_code || '').replace(/\D/g, '');
@@ -900,11 +894,11 @@ export default function Register() {
                   <h3>Quero ser um artista da plataforma</h3>
                   <p>Divulgue seu talento e seja encontrado por quem precisa do seu show!</p>
                 </div>
-                <button type="button" className="btn-select-type">Tornar-me Artista</button>
+                <button type="button" className="btn-select-type">Quero ser Artista</button>
               </div>
               <div className="type-card" onClick={() => { setUserType('venue'); setStep(2); }}>
                 <div className="card-header-icon"><FaCalendarCheck /></div>
-                <div className="card-image-wrapper"><img src={imgVenue} alt="Venue" /></div>
+                <div className="card-image-wrapper"><img src={imgVenue} alt="Estabelecimento" /></div>
                 <div className="card-content">
                   <h3>Quero registrar meu estabelecimento</h3>
                   <p>Promova seu espaço e agende eventos para toda a nossa comunidade.</p>
@@ -922,15 +916,17 @@ export default function Register() {
               <h2>Crie sua conta de acesso</h2>
               <p>Insira as credenciais básicas essenciais.</p>
             </div>
-            <form onSubmit={handleNextStepSubmit} className="register-form">
+            <form onSubmit={handleNextStepSubmit} className="register-form" noValidate>
               <div className="input-block">
                 <label htmlFor="name">Nome Completo</label>
                 <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} placeholder="Digite seu nome completo" required />
+                {fieldErrors.name && <small style={{ color: '#dc2626', fontSize: '12px', display: 'block', marginTop: '4px' }}>{fieldErrors.name}</small>}
               </div>
 
               <div className="input-block">
-                <label htmlFor="email">Email</label>
+                <label htmlFor="email">E-mail</label>
                 <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="seu@email.com" required />
+                {fieldErrors.email && <small style={{ color: '#dc2626', fontSize: '12px', display: 'block', marginTop: '4px' }}>{fieldErrors.email}</small>}
               </div>
 
               <div className="input-row">
@@ -948,9 +944,10 @@ export default function Register() {
                     disabledHint="É necessário ter 18 anos ou mais. Datas mais recentes estão desabilitadas."
                     required
                   />
-                  <small style={{ display: 'block', marginTop: '6px', color: '#64748b', fontSize: '12px' }}>
+                  <small style={{ display: 'block', marginTop: '6px', color: '#475569', fontSize: '12px' }}>
                     É necessário ter 18 anos ou mais para se cadastrar na plataforma.
                   </small>
+                  {fieldErrors.date_of_birth && <small style={{ color: '#dc2626', fontSize: '12px', display: 'block', marginTop: '2px' }}>{fieldErrors.date_of_birth}</small>}
                 </div>
               </div>
 
@@ -958,17 +955,83 @@ export default function Register() {
                 <div className="input-block">
                   <label htmlFor="cpf">CPF</label>
                   <input type="text" id="cpf" name="cpf" value={formData.cpf} onChange={handleChange} placeholder="000.000.000-00" maxLength="14" required />
+                  {fieldErrors.cpf && <small style={{ color: '#dc2626', fontSize: '12px', display: 'block', marginTop: '4px' }}>{fieldErrors.cpf}</small>}
                 </div>
               )}
 
               <div className="input-block">
                 <label htmlFor="password">Senha</label>
-                <input type="password" id="password" name="password" value={formData.password} onChange={handleChange} placeholder="sua senha" autoComplete='new-password' required />
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    id="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="Crie uma senha forte"
+                    autoComplete='new-password'
+                    style={{ width: '100%', paddingRight: '72px' }}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    style={{
+                      position: 'absolute',
+                      right: '10px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      background: 'none',
+                      border: 'none',
+                      color: '#475569',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {showPassword ? 'Ocultar' : 'Mostrar'}
+                  </button>
+                </div>
+                <small style={{ display: 'block', marginTop: '4px', color: formData.password.length >= 8 ? '#15803d' : '#475569', fontSize: '12px' }}>
+                  Regras da senha: mínimo de 8 caracteres.
+                </small>
+                {fieldErrors.password && <small style={{ color: '#dc2626', fontSize: '12px', display: 'block', marginTop: '2px' }}>{fieldErrors.password}</small>}
               </div>
 
               <div className="input-block">
                 <label htmlFor="confirmPassword">Confirmar Senha</label>
-                <input type="password" id="confirmPassword" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} placeholder="confirme sua senha" autoComplete='new-password' required />
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    placeholder="Repita sua senha"
+                    autoComplete='new-password'
+                    style={{ width: '100%', paddingRight: '72px' }}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    style={{
+                      position: 'absolute',
+                      right: '10px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      background: 'none',
+                      border: 'none',
+                      color: '#475569',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {showConfirmPassword ? 'Ocultar' : 'Mostrar'}
+                  </button>
+                </div>
+                {fieldErrors.confirmPassword && <small style={{ color: '#dc2626', fontSize: '12px', display: 'block', marginTop: '4px' }}>{fieldErrors.confirmPassword}</small>}
               </div>
 
               <label className="consent-box" htmlFor="accepted_terms">
@@ -992,6 +1055,7 @@ export default function Register() {
                   <strong>LGPD (Lei nº 13.709/2018)</strong>.
                 </span>
               </label>
+              {fieldErrors.accepted_terms && <small style={{ color: '#dc2626', fontSize: '12px', display: 'block', marginTop: '-6px' }}>{fieldErrors.accepted_terms}</small>}
 
               <button type="submit" className="btn-submit-form">
                 Próxima Etapa
@@ -1220,14 +1284,14 @@ export default function Register() {
                   <input type="file" name="resumePdf" onChange={handleChange} accept="application/pdf" />
                   <FaFolderOpen className="dropzone-icon" />
                   <span className="dropzone-title">Currículo Artístico</span>
-                  <span className="dropzone-sub">{formData.resumePdf ? 'Ficheiro pronto' : 'Apenas formato PDF (máx. 5 MB)'}</span>
+                  <span className="dropzone-sub">{formData.resumePdf ? 'Arquivo pronto' : 'Apenas formato PDF (máx. 5 MB)'}</span>
                 </label>
 
                 <label className="file-dropzone">
                   <input type="file" name="clipping" onChange={handleChange} multiple accept=".pdf,image/*" />
                   <FaFolderOpen className="dropzone-icon" />
                   <span className="dropzone-title">Clipping e Imprensa</span>
-                  <span className="dropzone-sub">{formData.clipping ? `${formData.clipping.length} ficheiros` : 'PDF ou imagens (máx. 5 MB)'}</span>
+                  <span className="dropzone-sub">{formData.clipping ? `${formData.clipping.length} arquivos` : 'PDF ou imagens (máx. 5 MB)'}</span>
                 </label>
               </div>
               <p className="field-public-warning">

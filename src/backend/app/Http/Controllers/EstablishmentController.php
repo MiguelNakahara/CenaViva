@@ -185,12 +185,13 @@ class EstablishmentController extends Controller
 
                 // Endereço e coordenadas
                 $postalCodeKey = (int) $postalCode;
-                $cep = Address::firstOrCreate(
+                $existingAddress = Address::find($postalCodeKey);
+                $cep = Address::updateOrCreate(
                     ['postal_code' => $postalCodeKey],
                     [
-                        'street' => $validated['street'] ?? '',
-                        'neighborhood' => $validated['neighborhood'] ?? '',
-                        'city' => $validated['city'],
+                        'street' => trim((string) ($validated['street'] ?? '')) !== '' ? trim((string) $validated['street']) : ($existingAddress?->street ?? ''),
+                        'neighborhood' => trim((string) ($validated['neighborhood'] ?? '')) !== '' ? trim((string) $validated['neighborhood']) : ($existingAddress?->neighborhood ?? ''),
+                        'city' => trim((string) ($validated['city'] ?? '')) !== '' ? trim((string) $validated['city']) : ($existingAddress?->city ?? ''),
                         'abbreviation_state' => strtoupper($validated['abbreviation_state']),
                         'state' => $validated['state'],
                     ]

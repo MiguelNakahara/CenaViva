@@ -106,8 +106,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/consents', [UserController::class, 'consents']);
     Route::post('/consents', [UserController::class, 'storeConsent']);
 
-    // Artista (somente o próprio titular)
+    // Artista (somente o próprio titular ou admin)
     Route::put('artist/{id}', [ArtistController::class, 'update']);
+    Route::patch('artist/{id}/publish', [ArtistController::class, 'updatePublish']);
 
     // Estabelecimentos (somente dono autenticado)
     Route::get('my-establishments/{id}', [EstablishmentController::class, 'myEstablishments']);

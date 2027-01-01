@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   FaDownload,
@@ -6,6 +6,7 @@ import {
   FaPen,
   FaRightFromBracket,
   FaShieldHalved,
+  FaTrash,
   FaUser,
 } from "react-icons/fa6";
 import { useModal } from "../../../feedback/context/ModalContext";
@@ -19,6 +20,50 @@ export default function Settings() {
   const toast = useToast();
   const [exporting, setExporting] = useState(false);
   const [loggingOutAll, setLoggingOutAll] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
+  useEffect(() => {
+    document.title = "Configurações — CenaViva";
+  }, []);
+
+  const getStoredUserId = () => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "null")?.id ?? null;
+    } catch {
+      return null;
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    const userId = getStoredUserId();
+    if (!userId || deletingAccount) return;
+
+    const confirmed = await modal.confirm({
+      type: "warning",
+      title: "Excluir minha conta definitivamente?",
+      message:
+        "Todos os seus dados pessoais, portfólio, estabelecimentos, eventos e avaliações serão removidos permanentemente (LGPD Art. 18, VI). Essa ação não pode ser desfeita.",
+      confirmLabel: "Sim, excluir minha conta",
+      cancelLabel: "Cancelar",
+    });
+    if (!confirmed) return;
+
+    setDeletingAccount(true);
+    try {
+      await api.delete(`/users/${userId}`);
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.dispatchEvent(new Event("auth-changed"));
+      toast.success({ title: "Conta excluída com sucesso." });
+      navigate("/", { replace: true });
+    } catch (err) {
+      toast.error({
+        title: err.response?.data?.message || "Não foi possível excluir sua conta agora.",
+      });
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
 
   const handleExportData = async () => {
     try {
@@ -141,6 +186,16 @@ export default function Settings() {
               <Link to="/terms-of-use" className="btn-app btn-app--secondary">
                 Ler Termos de Uso
               </Link>
+              <button
+                type="button"
+                className="btn-app btn-app--tertiary"
+                style={{ color: "#dc2626", borderColor: "#fca5a5" }}
+                onClick={handleDeleteAccount}
+                disabled={deletingAccount}
+              >
+                <FaTrash aria-hidden="true" />
+                {deletingAccount ? "Excluindo conta..." : "Excluir minha conta"}
+              </button>
             </div>
           </article>
         </div>

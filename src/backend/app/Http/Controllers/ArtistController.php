@@ -6,6 +6,7 @@ use App\Enums\DocumentsType;
 use App\Enums\LinksTypes;
 use App\Models\Artist;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class ArtistController extends Controller
@@ -15,7 +16,8 @@ class ArtistController extends Controller
      */
     public function index()
     {
-        $artists = Artist::whereHas('user', fn ($q) => $q->where('status', 'active'))
+        $artists = Artist::where('is_published', true)
+            ->whereHas('user', fn ($q) => $q->where('status', 'active'))
             ->with(['user:id,name,user_type', 'user.images', 'images', 'categories'])
             ->orderBy('artistic_name')
             ->limit(20)
@@ -29,7 +31,8 @@ class ArtistController extends Controller
     public function searchArtist(Request $request)
     {
         $search = trim((string) $request->query('search', ''));
-        $query = Artist::whereHas('user', fn ($q) => $q->where('status', 'active'))
+        $query = Artist::where('is_published', true)
+            ->whereHas('user', fn ($q) => $q->where('status', 'active'))
             ->with(['categories', 'images'])
             ->orderBy('artistic_name');
 
@@ -79,7 +82,7 @@ class ArtistController extends Controller
             ? $artist->user->status->value
             : (string) ($artist->user?->status ?? 'active');
 
-        if ($userStatus !== 'active' && !$isOwner && !$isAdmin) {
+        if (($userStatus !== 'active' || !$artist->is_published) && !$isOwner && !$isAdmin) {
             return response()->json([
                 'message' => 'Portfólio não encontrado.',
             ], 404);
@@ -103,7 +106,17 @@ class ArtistController extends Controller
             ], 401);
         }
 
-        if ((int) $authUser->id !== $id) {
+        $artist = Artist::find($id);
+        if (!$artist) {
+            return response()->json([
+                'message' => 'Portfólio não encontrado.',
+            ], 404);
+        }
+
+        $isOwner = (int) $artist->user_id === (int) $authUser->id;
+        $isAdmin = (bool) $authUser->is_admin;
+
+        if (!$isOwner && !$isAdmin) {
             return response()->json([
                 'message' => 'Você não tem permissão para editar este portfólio.',
             ], 403);
@@ -174,8 +187,6 @@ class ArtistController extends Controller
         ]);
 
         try{
-            $artist = Artist::findOrFail($id);
-
             //Artista
             $artist->update([
                 'artistic_name' => $dataValidated['artistic_name'],
@@ -331,6 +342,8 @@ class ArtistController extends Controller
                 $artist->socialMedias()->sync($syncData);
             }
 
+            Cache::forget(LandingController::CACHE_KEY);
+
             return response()->json([
                 'message' => 'Portfólio atualizado com sucesso!',
             ], 200);
@@ -341,6 +354,49 @@ class ArtistController extends Controller
                 'message' => 'Não foi possível atualizar o portfólio agora. Tente novamente em instantes.',
             ], 500);
         }
+    }
+
+    /**
+     * Publicar ou despublicar o portfólio sem excluir a conta.
+     */
+    public function updatePublish(Request $request, int $id)
+    {
+        $authUser = $request->user('sanctum');
+        if (!$authUser) {
+            return response()->json([
+                'message' => 'Sua sessão expirou. Faça login novamente.',
+            ], 401);
+        }
+
+        $artist = Artist::find($id);
+        if (!$artist) {
+            return response()->json([
+                'message' => 'Portfólio não encontrado.',
+            ], 404);
+        }
+
+        if ((int) $artist->user_id !== (int) $authUser->id && !(bool) $authUser->is_admin) {
+            return response()->json([
+                'message' => 'Você não tem permissão para alterar a visibilidade deste portfólio.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'is_published' => 'required|boolean',
+        ]);
+
+        $artist->update([
+            'is_published' => (bool) $validated['is_published'],
+        ]);
+
+        Cache::forget(LandingController::CACHE_KEY);
+
+        return response()->json([
+            'message' => $validated['is_published']
+                ? 'Portfólio publicado novamente no catálogo!'
+                : 'Portfólio despublicado. Ele não aparecerá mais nas buscas públicas até você republicá-lo.',
+            'is_published' => (bool) $artist->is_published,
+        ], 200);
     }
 
     /**

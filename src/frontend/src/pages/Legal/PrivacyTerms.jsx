@@ -310,7 +310,15 @@ export default function PrivacyTerms({ mode = "privacy" }) {
   };
 
   const heroTitle =
-    mode === "terms" ? "Termos de Uso e Privacidade" : "Política de Privacidade e Termos";
+    mode === "terms" ? "Termos de Uso" : "Política de Privacidade";
+  const heroSubtitle =
+    mode === "terms"
+      ? "Conheça as regras de uso, responsabilidades e condições para participar da plataforma CenaViva."
+      : "Saiba como coletamos, utilizamos, armazenamos e protegemos seus dados pessoais em conformidade com a LGPD.";
+
+  useEffect(() => {
+    document.title = `${heroTitle} — CenaViva`;
+  }, [heroTitle]);
 
   return (
     <div className="legal-page">
@@ -320,10 +328,7 @@ export default function PrivacyTerms({ mode = "privacy" }) {
             <FaShieldHalved />
           </div>
           <h1>{heroTitle}</h1>
-          <p className="legal-hero__subtitle">
-            Estamos comprometidos em proteger sua privacidade e garantir transparência sobre como
-            coletamos, utilizamos e protegemos suas informações pessoais no CenaViva.
-          </p>
+          <p className="legal-hero__subtitle">{heroSubtitle}</p>
           <span className="legal-hero__updated">Última atualização: {LAST_UPDATED}</span>
         </div>
       </header>

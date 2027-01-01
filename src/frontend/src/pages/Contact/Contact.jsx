@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaArrowRight, FaClock, FaEnvelope, FaPhone } from "react-icons/fa6";
 import api from "../../services/api";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
@@ -31,6 +31,10 @@ export default function Contact() {
   const { settings } = useSiteSettings();
   const mainEmail = settings.contact_email;
   const mainPhone = settings.contact_phone;
+
+  useEffect(() => {
+    document.title = "Contato — CenaViva";
+  }, []);
 
   const teamChannels = [
     {
@@ -159,15 +163,17 @@ export default function Contact() {
               loading="eager"
             />
             <div className="contact-floating-cards">
-              <div className="contact-float-card">
-                <span className="contact-float-card__icon" aria-hidden="true">
-                  <FaPhone />
-                </span>
-                <div>
-                  <small>TELEFONE</small>
-                  <strong>{mainPhone}</strong>
+              {mainPhone && (
+                <div className="contact-float-card">
+                  <span className="contact-float-card__icon" aria-hidden="true">
+                    <FaPhone />
+                  </span>
+                  <div>
+                    <small>TELEFONE</small>
+                    <strong>{mainPhone}</strong>
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="contact-float-card">
                 <span className="contact-float-card__icon" aria-hidden="true">

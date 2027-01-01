@@ -171,9 +171,17 @@ class AuthController extends Controller
 
                 $postalCodeKey = (int) preg_replace('/\D/', '', (string) $address['postal_code']);
                 $address['postal_code'] = $postalCodeKey;
-                $cep = Address::firstOrCreate([
-                    'postal_code' => $postalCodeKey
-                    ], $address);
+                $existingAddress = Address::find($postalCodeKey);
+                $cep = Address::updateOrCreate(
+                    ['postal_code' => $postalCodeKey],
+                    [
+                        'street' => trim((string) ($address['street'] ?? '')) !== '' ? trim((string) $address['street']) : ($existingAddress?->street ?? ''),
+                        'neighborhood' => trim((string) ($address['neighborhood'] ?? '')) !== '' ? trim((string) $address['neighborhood']) : ($existingAddress?->neighborhood ?? ''),
+                        'city' => trim((string) ($address['city'] ?? '')) !== '' ? trim((string) $address['city']) : ($existingAddress?->city ?? ''),
+                        'abbreviation_state' => trim((string) ($address['abbreviation_state'] ?? '')) !== '' ? strtoupper(trim((string) $address['abbreviation_state'])) : ($existingAddress?->abbreviation_state ?? 'SP'),
+                        'state' => trim((string) ($address['state'] ?? '')) !== '' ? trim((string) $address['state']) : ($existingAddress?->state ?? 'SP'),
+                    ]
+                );
 
 
                 $userType = $user->user_type->value;

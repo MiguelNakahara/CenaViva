@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../../../services/api";
+import { useModal } from "../../../feedback/context/ModalContext";
+import { useToast } from "../../../feedback/context/ToastContext";
 import "./Portfolio.css";
 import "./EditPortfolio.css";
 
@@ -240,6 +242,20 @@ function FilePreviewItem({ item, onRemove, variant = "media" }) {
 export default function EditPortfolio() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const modal = useModal();
+  const toast = useToast();
+  const [isPublished, setIsPublished] = useState(true);
+  const [togglingPublish, setTogglingPublish] = useState(false);
+
+  let storedUser = null;
+  try {
+    storedUser = JSON.parse(localStorage.getItem("user") || "null");
+  } catch {
+    storedUser = null;
+  }
+  const loggedUserId = storedUser?.id ?? null;
+  const isAdmin = Boolean(storedUser?.is_admin);
+  const canAccessById = isAdmin || (loggedUserId !== null && String(loggedUserId) === String(id));
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -291,6 +307,15 @@ export default function EditPortfolio() {
   }, []);
 
   useEffect(() => {
+    if (!canAccessById) {
+      toast.warning({
+        title: "Acesso negado",
+        message: "Você não tem permissão para editar este portfólio.",
+      });
+      navigate(id ? `/portfolios/${id}` : "/", { replace: true });
+      return;
+    }
+
     let ignore = false;
 
     async function loadData() {
@@ -313,6 +338,16 @@ export default function EditPortfolio() {
           return;
         }
 
+        const ownerId = raw.user_id ?? raw.user?.id;
+        if (!isAdmin && loggedUserId !== null && ownerId !== undefined && String(ownerId) !== String(loggedUserId)) {
+          toast.warning({
+            title: "Acesso negado",
+            message: "Você não tem permissão para editar este portfólio.",
+          });
+          navigate(`/portfolios/${id}`, { replace: true });
+          return;
+        }
+
         const categoriesList = Array.isArray(catRes.data?.data ?? catRes.data)
           ? (catRes.data?.data ?? catRes.data)
           : [];
@@ -322,6 +357,7 @@ export default function EditPortfolio() {
 
         setAllCategories(categoriesList);
         setAllSocialMedias(socialsList);
+        setIsPublished(raw.is_published === undefined ? true : Boolean(raw.is_published));
 
         const info = raw.info && typeof raw.info === "object" ? raw.info : {};
         const links = Array.isArray(raw.links) ? raw.links : [];
@@ -647,6 +683,38 @@ export default function EditPortfolio() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleTogglePublish() {
+    if (togglingPublish) return;
+    const nextValue = !isPublished;
+    const confirmed = await modal.confirm({
+      type: "warning",
+      title: nextValue ? "Publicar portfólio?" : "Despublicar portfólio?",
+      message: nextValue
+        ? "Seu portfólio voltará a aparecer nas buscas públicas e na página inicial."
+        : "Seu portfólio ficará oculto do catálogo e das buscas públicas, mas sua conta e seus dados serão preservados.",
+      confirmLabel: nextValue ? "Publicar" : "Despublicar",
+      cancelLabel: "Cancelar",
+    });
+    if (!confirmed) return;
+
+    setTogglingPublish(true);
+    try {
+      const response = await api.patch(`/artist/${id}/publish`, { is_published: nextValue });
+      setIsPublished(Boolean(response.data?.is_published ?? nextValue));
+      toast.success({
+        title: nextValue ? "Portfólio publicado" : "Portfólio despublicado",
+        message: response.data?.message || "",
+      });
+    } catch (error) {
+      toast.error({
+        title: "Erro ao alterar visibilidade",
+        message: error?.response?.data?.message || "Tente novamente em instantes.",
+      });
+    } finally {
+      setTogglingPublish(false);
     }
   }
 
@@ -1135,6 +1203,30 @@ export default function EditPortfolio() {
                 </div>
               ))}
             </div>
+          </section>
+
+          {/* ---------- VISIBILIDADE DO PORTFÓLIO ---------- */}
+          <section className="pft-section" aria-labelledby="epft-visibility-title">
+            <h2 id="epft-visibility-title" className="pft-label">
+              Visibilidade do portfólio
+            </h2>
+            <p className="pft-muted" style={{ marginBottom: "14px" }}>
+              {isPublished
+                ? "Seu portfólio está visível publicamente no catálogo e nas buscas. Você pode despublicá-lo a qualquer momento sem apagar sua conta."
+                : "Seu portfólio está oculto do catálogo e das buscas públicas. Apenas você (e administradores) conseguem visualizá-lo."}
+            </p>
+            <button
+              type="button"
+              className="btn-app btn-app--secondary epft-btn-outline"
+              onClick={handleTogglePublish}
+              disabled={togglingPublish}
+            >
+              {togglingPublish
+                ? "Atualizando..."
+                : isPublished
+                  ? "Despublicar portfólio"
+                  : "Publicar portfólio novamente"}
+            </button>
           </section>
 
           {/* ---------- RODAPÉ DE AÇÕES ---------- */}
